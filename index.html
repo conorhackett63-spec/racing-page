@@ -71,10 +71,17 @@ th{background:var(--soft);font-weight:600;color:var(--greyink)}
 th:first-child{border-top-left-radius:8px}th:last-child{border-top-right-radius:8px}
 td.r,th.r{text-align:right}
 td.nw,th.nw{white-space:nowrap}
+tbody th[scope=row]{white-space:normal;min-width:120px}
 td.frm{overflow-wrap:anywhere;min-width:64px}
 tbody th{background:transparent;font-weight:600;color:var(--ink)}
 tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
 .runners{display:none}
+.hw{margin:0 14px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.hw h4{margin:0 0 6px;font-size:15px}
+.hw ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:14.5px;line-height:1.4}
+.hw .mute{font-size:14px}
+.sub{font-weight:400;font-size:12.5px;color:var(--mute);margin-top:2px;line-height:1.3}
+.rlast{font-size:13.5px;color:var(--mute);line-height:1.35}
 /* phone portrait: each runner is a card, no sideways scrolling */
 @media (max-width:719px){
   .wide{display:none}
@@ -212,7 +219,7 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
     if (!ms.length) { box.append(el("p", { class: "mute", text: "No British racing on the saved card." })); return; }
     ms.forEach(function (m, i) {
       var calls = m.races.filter(function (r) { return r.call && r.call.type === "bet"; }).length;
-      var sub = m.races.length + " races" + (calls ? ", " + calls + (calls === 1 ? " bet" : " bets") : "");
+      var sub = m.races.length + (m.races.length === 1 ? " race" : " races") + (calls ? ", " + calls + (calls === 1 ? " bet" : " bets") : "");
       box.append(el("button", {
         class: "meet", type: "button", "aria-pressed": String(i === state.meet),
         onclick: function () { state.meet = i; state.race = 0; renderToday(); }
@@ -262,6 +269,7 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
         el("span", { class: "rname", text: x.horse }),
         el("span", { class: "rwt", text: x.weight })),
       el("div", { class: "rp", text: [x.jockey, x.trainer].filter(Boolean).join(" \u00B7 ") }),
+      x.last ? el("div", { class: "rlast", text: x.last }) : null,
       el("div", { class: "rs" },
         stat("Draw", x.draw), stat("OR", x.rating), stat("Age", x.age),
         stat("Off", x.days ? x.days + "d" : ""), stat("Gear", x.gear)),
@@ -309,6 +317,16 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
       box.append(el("p", { class: "foot", style: "padding-top:0;padding-bottom:10px", text: "Winner: " + r.result.winner }));
     }
 
+    var seen = (state.data && state.data.resultsRaces) || 0;
+    var since = (state.data && state.data.resultsSince) || "";
+    var hw = el("div", { class: "hw" }, el("h4", { text: "Homework: have these horses met before?" }));
+    if (r.notes && r.notes.length) {
+      hw.append(el("ul", null, r.notes.map(function (n) { return el("li", { text: n }); })));
+    } else {
+      hw.append(el("p", { class: "mute", text: "No earlier meetings between these runners are recorded yet. The record is built from results saved each day" + (since ? " since " + since : "") + " (" + seen + " races so far), so this fills in over the coming weeks." }));
+    }
+    box.append(hw);
+
     var cols = [["No.", "nw"], ["Horse", "nw"], ["Jockey", ""], ["Trainer", ""], ["Draw", "r nw"], ["Weight", "r nw"], ["OR", "r nw"], ["Age", "r nw"], ["Days off", "r nw"], ["Gear", "nw"], ["Form", ""]];
     var head = el("tr");
     cols.forEach(function (k) { head.append(el("th", { scope: "col", class: k[1], text: k[0] })); });
@@ -316,7 +334,7 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
     r.runners.forEach(function (x) {
       body.append(el("tr", null,
         el("td", { class: "nw", text: x.number }),
-        el("th", { scope: "row", class: "nw", text: x.horse }),
+        el("th", { scope: "row" }, x.horse, x.last ? el("div", { class: "sub", text: x.last }) : null),
         el("td", { text: x.jockey }),
         el("td", { text: x.trainer }),
         el("td", { class: "r nw", text: x.draw }),
