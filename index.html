@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Racing Model</title>
+<style>
+:root{
+  --bg:#F4F5F1;--card:#fff;--ink:#16201B;--mute:#56615A;--line:#D9DED7;--soft:#EEF0EB;
+  --green:#1F6B4A;--greenbg:#E8F3EC;--greenline:#9CC5AE;--grey:#E3E7E0;--greyink:#3B463F;
+  --warnbg:#FFF3D6;--warnline:#E3C879;--warnink:#5A4300;--good:#17603F;--bad:#A32D2D;--btn:#fff;--btnline:#B9C1B8;--on:#16201B;--onink:#fff;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#121712;--card:#1B221C;--ink:#E8ECE7;--mute:#A3AEA6;--line:#34403A;--soft:#252E27;
+    --green:#4CAF82;--greenbg:#18291F;--greenline:#2F5A44;--grey:#2A332D;--greyink:#C9D1CB;
+    --warnbg:#2E2610;--warnline:#6B5A22;--warnink:#F0DCA0;--good:#6FD3A0;--bad:#F08A8A;--btn:#1B221C;--btnline:#4A574F;--on:#E8ECE7;--onink:#121712;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.01em}
+h2{margin:0;font-size:19px}
+h3{margin:0;font-size:17px}
+p{margin:0}
+.mute{color:var(--mute)}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 12px}
+.note{background:var(--warnbg);border:1px solid var(--warnline);color:var(--warnink);border-radius:10px;padding:12px 14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.tab{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--btnline);background:var(--btn);font-weight:600}
+.tab[aria-pressed="true"]{background:var(--on);color:var(--onink);border-color:var(--on)}
+.meet{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--btnline);background:var(--btn);text-align:left;display:flex;flex-direction:column;gap:2px}
+.meet[aria-pressed="true"]{background:var(--on);color:var(--onink);border-color:var(--on)}
+.meet small{font-size:13px;color:var(--mute)}
+.meet[aria-pressed="true"] small{color:var(--onink);opacity:.8}
+.cols{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.list{flex:1 1 260px;max-width:360px;display:flex;flex-direction:column;gap:8px}
+.race{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;text-align:left;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.race[aria-pressed="true"]{border:2px solid var(--on);padding:9px 13px}
+.race .t{font-weight:700;font-size:19px;min-width:52px}
+.race .n{display:flex;flex-direction:column;min-width:0}
+.race .n span:first-child{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.race .n span:last-child{font-size:13px;color:var(--mute)}
+.card{flex:999 1 520px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.card .head{padding:18px 18px 12px;display:flex;flex-direction:column;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:3px 10px;border-radius:6px;background:var(--soft);font-size:13px;font-weight:500}
+.call{margin:0 18px 14px;padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--soft)}
+.call.bet{background:var(--greenbg);border-color:var(--greenline)}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--grey);color:var(--greyink);font-weight:700;font-size:14px}
+.pill.bet{background:var(--green);color:#fff}
+.scroll{overflow-x:auto;padding:0 18px 12px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:640px;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--soft);font-weight:600;color:var(--greyink)}
+th:first-child{border-top-left-radius:8px}th:last-child{border-top-right-radius:8px}
+td.r,th.r{text-align:right}
+tbody th{background:transparent;font-weight:600;color:var(--ink)}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+.foot{padding:4px 18px 18px;color:var(--mute);font-size:13.5px}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:2px}
+.stat b{font-size:26px;line-height:1.15}
+.stat span{font-size:13px;color:var(--mute)}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Racing Model</h1>
+      <p class="mute">British racing: the day's cards, the model's calls, and its record</p>
+    </div>
+    <p class="mute" id="updated" aria-live="polite"></p>
+  </header>
+
+  <div class="note" id="stale" hidden role="alert"></div>
+  <div class="note"><strong>Paper-trading only.</strong> The model is still being built, so there are no real bet calls yet. Do not bet money on anything shown here. Every future call is recorded here so its record can be checked honestly.</div>
+
+  <div class="bar" role="group" aria-label="Choose a view">
+    <button class="tab" type="button" id="tabToday" aria-pressed="true">Today's races</button>
+    <button class="tab" type="button" id="tabHistory" aria-pressed="false">History</button>
+  </div>
+
+  <section id="today" aria-label="Today's races">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <h2>Race meetings</h2>
+      <div class="bar" id="meetings"></div>
+      <div class="cols">
+        <div class="list" id="raceList" aria-label="Races"></div>
+        <div class="card" id="raceCard" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="history" hidden aria-label="History">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <h2>Model history</h2>
+      <div id="historyBody"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  function el(tag, props) {
+    var e = document.createElement(tag);
+    if (props) {
+      Object.keys(props).forEach(function (k) {
+        var v = props[k];
+        if (k === "class") { e.className = v; }
+        else if (k === "text") { e.textContent = v; }
+        else if (k.indexOf("on") === 0) { e.addEventListener(k.slice(2), v); }
+        else if (v === true) { e.setAttribute(k, ""); }
+        else if (v !== false && v != null) { e.setAttribute(k, v); }
+      });
+    }
+    function add(kid) {
+      if (kid == null) { return; }
+      if (Array.isArray(kid)) { kid.forEach(add); return; }
+      e.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    }
+    for (var i = 2; i < arguments.length; i++) { add(arguments[i]); }
+    return e;
+  }
+  function $(id) { return document.getElementById(id); }
+  function clear(node) { while (node.firstChild) { node.removeChild(node.firstChild); } }
+
+  var state = { tab: "today", meet: 0, race: 0, data: null, hist: null };
+
+  function fetchJson(url) {
+    return fetch(url + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) {
+      if (!r.ok) { throw new Error(url + " " + r.status); }
+      return r.json();
+    });
+  }
+
+  function money(v) {
+    var r = Math.round(v * 100) / 100;
+    var a = Math.abs(r);
+    var t = Number.isInteger(a) ? String(a) : a.toFixed(2);
+    return r > 0 ? "+\u00A3" + t : (r < 0 ? "\u2212\u00A3" + t : "\u00A30");
+  }
+
+  function renderMeetings() {
+    var box = $("meetings");
+    clear(box);
+    var ms = (state.data && state.data.meetings) || [];
+    if (!ms.length) { box.append(el("p", { class: "mute", text: "No British racing on the saved card." })); return; }
+    ms.forEach(function (m, i) {
+      var calls = m.races.filter(function (r) { return r.call && r.call.type === "bet"; }).length;
+      var sub = m.races.length + " races" + (calls ? ", " + calls + (calls === 1 ? " bet" : " bets") : "");
+      box.append(el("button", {
+        class: "meet", type: "button", "aria-pressed": String(i === state.meet),
+        onclick: function () { state.meet = i; state.race = 0; renderToday(); }
+      }, el("strong", { text: m.course }), el("small", { text: sub })));
+    });
+  }
+
+  function renderRaceList() {
+    var box = $("raceList");
+    clear(box);
+    var m = state.data.meetings[state.meet];
+    if (!m) { return; }
+    m.races.forEach(function (r, i) {
+      var tag = r.call && r.call.type === "bet" ? "Bet" : "";
+      box.append(el("button", {
+        class: "race", type: "button", "aria-pressed": String(i === state.race),
+        onclick: function () { state.race = i; renderRaceList(); renderCard(); }
+      },
+      el("span", { class: "t", text: r.time }),
+      el("span", { class: "n" },
+        el("span", { text: r.name || "Race" }),
+        el("span", { text: [r.distance, r.going, r.runners.length + " runners"].filter(Boolean).join(" \u00B7 ") })),
+      tag ? el("span", { class: "pill bet", text: tag }) : null));
+    });
+  }
+
+  function renderCard() {
+    var box = $("raceCard");
+    clear(box);
+    var m = state.data.meetings[state.meet];
+    var r = m && m.races[state.race];
+    if (!r) { return; }
+    var chips = [r.type, r.distance, r.going ? "Going: " + r.going : "", r.class, r.field ? r.field + " runners" : "", r.prize, r.ageBand]
+      .filter(Boolean).map(function (t) { return el("span", { class: "chip", text: t }); });
+    box.append(el("div", { class: "head" },
+      el("h3", { text: r.time + " " + m.course + (r.name ? " \u2013 " + r.name : "") }),
+      el("div", { class: "chips" }, chips)));
+
+    if (r.call && r.call.type === "bet") {
+      box.append(el("div", { class: "call bet", role: "status" },
+        el("span", { class: "pill bet", text: "BET" }),
+        el("p", { text: " " + r.call.horse + (r.call.odds ? " at " + r.call.odds : ""), style: "display:inline;font-weight:700;font-size:18px" }),
+        el("p", { class: "mute", text: r.call.reason || "" })));
+    } else if (r.call && r.call.type === "nobet") {
+      box.append(el("div", { class: "call", role: "status" },
+        el("span", { class: "pill", text: "NO BET" }),
+        el("p", { class: "mute", text: r.call.reason || "" })));
+    } else {
+      box.append(el("div", { class: "call", role: "status" },
+        el("span", { class: "pill", text: "NO CALL YET" }),
+        el("p", { class: "mute", style: "margin-top:6px", text: "Bet or No bet needs live Betfair prices and the model, which are not connected yet." })));
+    }
+
+    var cols = [["No.", ""], ["Horse", ""], ["Jockey", ""], ["Trainer", ""], ["Draw", "r"], ["Weight", "r"], ["OR", "r"], ["Age", "r"], ["Days off", "r"], ["Gear", ""], ["Form", ""]];
+    var head = el("tr");
+    cols.forEach(function (c) { head.append(el("th", { scope: "col", class: c[1], text: c[0] })); });
+    var body = el("tbody");
+    r.runners.forEach(function (x) {
+      body.append(el("tr", null,
+        el("td", { text: x.number }),
+        el("th", { scope: "row", text: x.horse }),
+        el("td", { text: x.jockey }),
+        el("td", { text: x.trainer }),
+        el("td", { class: "r", text: x.draw }),
+        el("td", { class: "r", text: x.weight }),
+        el("td", { class: "r", text: x.rating || "\u2013" }),
+        el("td", { class: "r", text: x.age }),
+        el("td", { class: "r", text: x.days || "\u2013" }),
+        el("td", { text: x.gear }),
+        el("td", { text: x.form })));
+    });
+    box.append(el("div", { class: "scroll" }, el("table", null, el("thead", null, head), body)));
+    box.append(el("p", { class: "foot", text: "Weight is stones-pounds. OR is the official rating. Days off is days since the last run. Form reads left to right, oldest to latest." }));
+  }
+
+  function renderToday() { renderMeetings(); if (state.data.meetings.length) { renderRaceList(); renderCard(); } else { clear($("raceList")); clear($("raceCard")); } }
+
+  function renderHistory() {
+    var box = $("historyBody");
+    clear(box);
+    var bets = (state.hist && state.hist.bets) || [];
+    if (!bets.length) {
+      box.append(el("div", { class: "panel" },
+        el("p", { text: "No bets recorded yet." }),
+        el("p", { class: "mute", style: "margin-top:6px", text: "This tab will show every bet the model calls and how it settles, with a running profit and loss at \u00A310 a bet and 9% commission. It starts filling once the model is making real calls." })));
+      return;
+    }
+    var staked = 0, profit = 0, wins = 0;
+    bets.forEach(function (b) { staked += b.staked; profit += b.profit; if (b.finished === 1) { wins++; } });
+    var roi = staked ? profit / staked * 100 : 0;
+    var cls = profit > 0 ? "good" : (profit < 0 ? "bad" : "");
+    box.append(el("div", { class: "stats" },
+      el("div", { class: "stat" }, el("span", { text: "Profit / loss" }), el("b", { class: cls, text: money(profit) }), el("span", { text: "\u00A3" + staked + " staked" })),
+      el("div", { class: "stat" }, el("span", { text: "Return on stakes" }), el("b", { class: cls, text: (roi > 0 ? "+" : roi < 0 ? "\u2212" : "") + Math.abs(roi).toFixed(1) + "%" }), el("span", { text: "profit \u00F7 staked" })),
+      el("div", { class: "stat" }, el("span", { text: "Bets" }), el("b", { text: String(bets.length) }), el("span", { text: wins + " winners" }))));
+    var head = el("tr");
+    ["Date", "Race", "Horse", "Bet", "Odds", "Finished", "Staked", "Profit"].forEach(function (c, i) { head.append(el("th", { scope: "col", class: i > 3 ? "r" : "", text: c })); });
+    var body = el("tbody");
+    bets.slice().reverse().forEach(function (b) {
+      body.append(el("tr", null,
+        el("td", { text: b.date }), el("td", { text: b.race }), el("th", { scope: "row", text: b.horse }), el("td", { text: b.bet }),
+        el("td", { class: "r", text: String(b.odds) }), el("td", { class: "r", text: String(b.finished) }),
+        el("td", { class: "r", text: "\u00A3" + b.staked }),
+        el("td", { class: "r " + (b.profit > 0 ? "good" : b.profit < 0 ? "bad" : ""), text: money(b.profit) })));
+    });
+    box.append(el("div", { class: "panel" }, el("div", { class: "scroll", style: "padding:0" }, el("table", { style: "min-width:560px" }, el("thead", null, head), body))));
+  }
+
+  function setTab(t) {
+    state.tab = t;
+    $("today").hidden = t !== "today";
+    $("history").hidden = t !== "history";
+    $("tabToday").setAttribute("aria-pressed", String(t === "today"));
+    $("tabHistory").setAttribute("aria-pressed", String(t === "history"));
+  }
+  $("tabToday").addEventListener("click", function () { setTab("today"); });
+  $("tabHistory").addEventListener("click", function () { setTab("history"); });
+
+  fetchJson("today.json").then(function (d) {
+    state.data = d;
+    var when = new Date(d.updated);
+    $("updated").textContent = "Cards updated " + when.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    var hours = (Date.now() - when.getTime()) / 3600000;
+    if (hours > 20) {
+      var s = $("stale");
+      s.hidden = false;
+      s.textContent = "These cards are " + Math.floor(hours) + " hours old. If today's racing isn't showing, the daily update on the laptop has not run.";
+    }
+    renderToday();
+  }).catch(function () {
+    $("raceCard").textContent = "Could not load today's cards. Try again in a minute.";
+  });
+  fetchJson("history.json").then(function (h) { state.hist = h; renderHistory(); }).catch(function () { renderHistory(); });
+})();
+</script>
+</body>
+</html>
