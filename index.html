@@ -151,42 +151,71 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
 .hc .when2{font-size:14.5px;color:var(--mute)}
 .htable{display:none;padding:0 var(--s4) var(--s3)}
 
-/* nfl */
-.ng{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-box);overflow:hidden}
-.ng summary{list-style:none;cursor:pointer;padding:var(--s4);display:flex;flex-direction:column;gap:var(--s1);min-height:56px}
-.ng summary::-webkit-details-marker{display:none}
-.ng .gt{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3)}
-.ng .gt b{font-size:18px;line-height:1.3}
-.ng .gt span{font-size:14px;color:var(--mute);white-space:nowrap}
-.ng .gf{font-size:14.5px;color:var(--mute);line-height:1.4}
-.ng[open] summary{border-bottom:1px solid var(--rule)}
-.np{padding:var(--s4);border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:var(--s2)}
-.np:first-of-type{border-top:0}
-.np .top{display:flex;align-items:baseline;gap:var(--s3);justify-content:space-between}
-.np .nm{font-weight:700;font-size:17px;line-height:1.3;min-width:0;overflow-wrap:anywhere}
-.np .pc{font-weight:700;font-size:18px;white-space:nowrap}
-.np .what{font-size:15px;line-height:1.4}
-.np .sm{font-size:14px;color:var(--mute);line-height:1.5}
+/* sport switch */
+.sports{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.sports button{min-height:52px;border-radius:var(--r-ctl);border:1px solid var(--rule);background:var(--surface);font-weight:700;font-size:16.5px}
+.sports button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+
+/* nfl games, laid out like the NFL app: dark cards, stripe per team, big italic names, kick-off time under */
+.ndate{font-size:21px;line-height:1.25;font-weight:700;letter-spacing:-.01em;margin:0}
+.nday{display:flex;flex-direction:column;gap:var(--s3)}
+.gm{--gb:#262831;--gt:#FFFFFF;--gm:#A9AEBD;--gr:#3A3D4A;--ga:#5BD08D;background:var(--gb);color:var(--gt);border-radius:var(--r-box);overflow:hidden}
+.gm summary{list-style:none;cursor:pointer;padding:var(--s3) var(--s4) var(--s4);display:flex;flex-direction:column;position:relative}
+.gm summary::-webkit-details-marker{display:none}
+.gm summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.gm .tm{position:relative;display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s2) 0 var(--s2) var(--s2);min-height:56px}
+.gm .tm::before{content:"";position:absolute;left:calc(var(--s4) * -1);top:12%;bottom:12%;width:5px;border-radius:0 3px 3px 0;background:var(--c,#888)}
+.gm .tn{font-style:italic;font-weight:800;text-transform:uppercase;font-size:27px;line-height:1.1;letter-spacing:-.015em;min-width:0;overflow-wrap:anywhere}
+.gm .tr{font-weight:700;font-size:20px;color:var(--gm);white-space:nowrap}
+.gm .ko{text-align:center;font-weight:600;font-size:18px;color:var(--gm);padding-top:var(--s2)}
+.gm .badge{position:absolute;right:var(--s4);bottom:var(--s4);font-size:12.5px;font-weight:700;padding:1px var(--s2);border-radius:var(--r-tag);background:var(--ga);color:#08140D}
+.gd{border-top:1px solid var(--gr);display:flex;flex-direction:column}
+.gd .blk{padding:var(--s4);display:flex;flex-direction:column;gap:var(--s2);border-top:1px solid var(--gr)}
+.gd .blk:first-child{border-top:0}
+.gd h3{font-size:15px;color:var(--gm);font-weight:600}
+.gd .ln{display:flex;justify-content:space-between;gap:var(--s3);font-size:15.5px;line-height:1.4}
+.gd .ln span:last-child{font-weight:600;text-align:right}
+.gd .mut{color:var(--gm);font-size:14px;line-height:1.5}
+.gd .leg{display:flex;justify-content:space-between;gap:var(--s3);font-size:15.5px;line-height:1.4;align-items:baseline}
+.gd .leg b{font-weight:600}
+.gd .leg small{color:var(--gm);font-size:13.5px;white-space:nowrap}
+.gd .tot span:last-child{white-space:nowrap}
+.gd .tot{display:flex;justify-content:space-between;gap:var(--s3);font-weight:700;font-size:16px;padding-top:var(--s2);border-top:1px solid var(--gr)}
+.pp{display:flex;flex-direction:column;gap:var(--s2);padding:var(--s4);border-top:1px solid var(--gr)}
+.pp .top{display:flex;align-items:baseline;gap:var(--s3);justify-content:space-between}
+.pp .nm{font-weight:700;font-size:17px;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+.pp .nm small{font-weight:500;color:var(--gm);font-size:14px;margin-left:var(--s1)}
+.pp .pc{font-weight:700;font-size:18px;white-space:nowrap}
+.pp .what{font-size:15px;line-height:1.4}
+.pp .sm{font-size:14px;color:var(--gm);line-height:1.5}
 .bars{display:flex;gap:3px;align-items:flex-end;height:28px}
-.bars i{flex:1 1 0;background:var(--accent);border-radius:2px;min-height:2px}
-.bars i.miss{background:var(--rule)}
+.bars i{flex:1 1 0;background:var(--ga);border-radius:2px;min-height:2px}
+.bars i.miss{background:var(--gr)}
 .tag.warn2{background:var(--amber);color:#101513}
+.legs{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--s1)}
+.legs li{display:flex;justify-content:space-between;gap:var(--s3);font-size:14.5px;line-height:1.4}
+.legs .w{color:var(--good);font-weight:700}.legs .l{color:var(--bad);font-weight:700}.legs .v{color:var(--mute)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>Conor's Racing Model</h1>
+    <h1 id="title">Conor's Racing Model</h1>
     <p id="updated" aria-live="polite"></p>
   </header>
 
   <div class="warn" id="stale" hidden role="alert"></div>
   <details class="note"><summary>Paper trading only. Not betting advice.</summary><p>Calls come from simple market rules while the real model is built. Each call locks 90 minutes before the off and is recorded in History, win or lose.</p></details>
 
+  <div class="sports" role="group" aria-label="Choose a sport">
+    <button type="button" id="spRacing" aria-pressed="true">Horse Racing</button>
+    <button type="button" id="spNfl" aria-pressed="false">NFL</button>
+  </div>
+
+  <div id="racing" class="stack">
   <div class="tabs" role="group" aria-label="Choose a view">
     <button class="tab" type="button" id="tabToday" aria-pressed="true">Today's races</button>
     <button class="tab" type="button" id="tabHistory" aria-pressed="false">History</button>
-    <button class="tab" type="button" id="tabNfl" aria-pressed="false">NFL</button>
   </div>
 
   <section id="today" class="stack" aria-label="Today's races">
@@ -203,10 +232,21 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     <div class="stack" id="historyBody" style="gap:var(--s4)"></div>
   </section>
 
-  <section id="nfl" hidden class="stack" aria-label="NFL">
-    <p class="foot" id="nflIntro"></p>
-    <div class="stack" id="nflBody" style="gap:var(--s3)"></div>
-  </section>
+  </div>
+
+  <div id="nflWrap" class="stack" hidden>
+    <div class="tabs" role="group" aria-label="Choose an NFL view">
+      <button class="tab" type="button" id="tabGames" aria-pressed="true">Games</button>
+      <button class="tab" type="button" id="tabPnl" aria-pressed="false">Profit and loss</button>
+    </div>
+    <section id="nflGames" class="stack" aria-label="NFL games">
+      <p class="foot" id="nflIntro"></p>
+      <div class="stack" id="nflBody"></div>
+    </section>
+    <section id="nflPnl" hidden class="stack" aria-label="NFL profit and loss">
+      <div class="stack" id="pnlBody" style="gap:var(--s4)"></div>
+    </section>
+  </div>
 </div>
 
 <script>
@@ -235,7 +275,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
   function $(id) { return document.getElementById(id); }
   function clear(node) { while (node.firstChild) { node.removeChild(node.firstChild); } }
 
-  var state = { tab: "today", meet: 0, race: 0, hsub: "all", data: null, hist: null, nfl: null };
+  var state = { sport: "racing", tab: "today", ntab: "games", meet: 0, race: 0, hsub: "all", data: null, hist: null, nfl: null, nhist: null, stale: "", racingStamp: "", nflStamp: "" };
 
   function fetchJson(url) {
     return fetch(url + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) {
@@ -526,72 +566,197 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     recordBlock(box, cur[2], cur[3]);
   }
 
-  function nflDate(g) {
-    var d = new Date(g.date + "T12:00:00");
-    return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  var NFL_TZ = "Europe/London";
+  function dayKey(iso) {
+    return new Date(iso).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: NFL_TZ });
   }
-  function spreadText(g) {
+  function kickTime(iso) {
+    return new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: NFL_TZ }).replace(" ", "").toLowerCase();
+  }
+  function fav(g) {
     if (g.spread === 0) { return "Pick'em"; }
-    var fav = g.spread > 0 ? g.home : g.away;
-    return fav + " by " + Math.abs(g.spread);
+    var team = g.spread > 0 ? g.home : g.away;
+    return team + " \u2212" + Math.abs(g.spread);
+  }
+  function teamRow(name, rec, color) {
+    var r = el("div", { class: "tm" }, el("span", { class: "tn", text: name }), el("span", { class: "tr", text: rec }));
+    r.style.setProperty("--c", color);
+    return r;
+  }
+  function legList(bet) {
+    var box = el("div", { class: "stack", style: "gap:var(--s2)" });
+    bet.legs.forEach(function (l) {
+      box.append(el("div", { class: "leg" }, el("b", { text: l.text }), el("small", { text: l.odds.toFixed(2) + (l.src === "Betfair" ? " Betfair" : " assumed") })));
+    });
+    return box;
   }
   function renderNfl() {
     var box = $("nflBody");
     clear(box);
     var d = state.nfl;
     if (!d) { box.append(el("p", { class: "foot", text: "No NFL data yet. It appears after the next update." })); return; }
-    $("nflIntro").textContent = "Players who cleared the same number in each of their last " + d.min_streak + " or more games, with half or more of the offensive snaps. " +
-      "The percentage is how often that happened again next game in " + d.seasons + ". These are not tips and there is no price here: compare the fair odds with what you can get.";
+    $("nflIntro").textContent = "Times are UK time. Tap a game for Betfair's lines and prices, the model's view, the bet if there is one, and players on a streak. Paper trading only.";
     if (!d.games.length) { box.append(el("p", { class: "foot", text: "No games in the next week." })); return; }
-    var firstWith = -1;
-    d.games.forEach(function (g, gi) { if (firstWith < 0 && g.players.length) { firstWith = gi; } });
-    d.games.forEach(function (g, gi) {
-      var det = el("details", { class: "ng" });
-      if (gi === firstWith) { det.open = true; }
-      det.append(el("summary", null,
-        el("div", { class: "gt" }, el("b", { text: g.away + " at " + g.home }), el("span", { text: nflDate(g) })),
-        el("div", { class: "gf", text: spreadText(g) + " \u00B7 total " + g.total + " \u00B7 " + g.players.length + (g.players.length === 1 ? " player" : " players") + " on a streak" })));
-      if (!g.players.length) { det.append(el("p", { class: "np sm", text: "Nobody is on a streak of " + d.min_streak + " or more." })); }
-      g.players.forEach(function (p) {
-        var peak = Math.max.apply(null, p.last.concat([p.line]));
-        var bars = el("div", { class: "bars", "aria-hidden": "true" });
-        p.last.forEach(function (v) { bars.append(el("i", { class: v >= p.line ? "" : "miss", style: "height:" + Math.max(8, Math.round(v / peak * 100)) + "%" })); });
-        var top = el("div", { class: "top" }, el("span", { class: "nm" }, p.name, " ", el("span", { class: "mute", text: p.team + " " + p.pos })),
-          el("span", { class: "pc", text: p.hit + "%" }));
-        var what = el("p", { class: "what" }, p.line + "+ " + p.market.toLowerCase() + " in each of the last " + p.streak + (p.streak >= 20 ? "+" : "") + " games ");
-        if (p.status) { what.append(el("span", { class: "tag warn2", text: p.status })); }
-        var ctx = p.ctx.map(function (c) { return c.label + ": " + c.hit + "% (" + c.n + ")"; }).join(" \u00B7 ");
-        det.append(el("div", { class: "np" }, top, what, bars,
-          el("p", { class: "sm", text: "Hit again " + p.hit + "% of " + p.n.toLocaleString("en-GB") + " similar streaks. Fair odds " + p.fair.toFixed(2) + "." }),
-          ctx ? el("p", { class: "sm", text: "In games like this one: " + ctx }) : null));
+    var days = [], map = {};
+    d.games.forEach(function (g) {
+      var k = dayKey(g.kick);
+      if (!map[k]) { map[k] = []; days.push(k); }
+      map[k].push(g);
+    });
+    var opened = false;
+    days.forEach(function (k) {
+      var wrap = el("div", { class: "nday" }, el("h2", { class: "ndate", text: k }));
+      map[k].forEach(function (g) {
+        var det = el("details", { class: "gm" });
+        var sm = el("summary", null, teamRow(g.away_name, g.away_rec, g.away_color), teamRow(g.home_name, g.home_rec, g.home_color),
+          el("div", { class: "ko", text: kickTime(g.kick) }));
+        if (g.bet) { sm.append(el("span", { class: "badge", text: g.bet.locked ? "Bet locked" : "Bet" })); }
+        det.append(sm);
+        var gd = el("div", { class: "gd" });
+        var lines = el("div", { class: "blk" },
+          el("div", { class: "ln" }, el("span", { text: "Spread" }), el("span", { text: fav(g) })),
+          el("div", { class: "ln" }, el("span", { text: "Total" }), el("span", { text: String(g.total) })),
+          el("div", { class: "ln" }, el("span", { text: "Model margin" }), el("span", { text: (g.model_margin >= 0 ? g.home : g.away) + " by " + Math.abs(g.model_margin).toFixed(1) })),
+          el("div", { class: "ln" }, el("span", { text: "Model total" }), el("span", { text: g.model_total.toFixed(1) })));
+        var leans = [];
+        if (g.lean_total) { leans.push(g.lean_total + " on the total"); }
+        if (g.lean_side) { leans.push(g.lean_side + " on the spread"); }
+        lines.append(el("p", { class: "mut", text: leans.length ? "The model leans: " + leans.join(", ") + "." : "The model has no lean on this game." }));
+        gd.append(lines);
+        if (g.bf) {
+          var bfb = el("div", { class: "blk" }, el("h3", { text: "Betfair prices (back, before commission)" }));
+          if (g.bf.spread) {
+            var hh = g.bf.spread.home_handicap;
+            bfb.append(el("div", { class: "ln" }, el("span", { text: "Handicap " + g.home + " " + (hh > 0 ? "+" : "\u2212") + Math.abs(hh) }), el("span", { text: g.bf.spread.home + " / " + g.away + " " + g.bf.spread.away })));
+          }
+          if (g.bf.total) {
+            bfb.append(el("div", { class: "ln" }, el("span", { text: "Total " + g.bf.total.line }), el("span", { text: "Over " + g.bf.total.over + " / Under " + g.bf.total.under })));
+          }
+          if (g.bf.ml) {
+            bfb.append(el("div", { class: "ln" }, el("span", { text: "Moneyline" }), el("span", { text: g.home + " " + g.bf.ml.home + " / " + g.away + " " + g.bf.ml.away })));
+          }
+          gd.append(bfb);
+        }
+        if (g.bet) {
+          var bl = el("div", { class: "blk" }, el("h3", { text: g.bet.locked ? "Bet, locked" : "Bet, not locked yet" }), legList(g.bet));
+          bl.append(el("div", { class: "tot" }, el("span", { text: "Stake \u00A310 at " + g.bet.odds.toFixed(2) }), el("span", { text: "Returns \u00A3" + (10 * g.bet.odds).toFixed(2) })));
+          bl.append(el("p", { class: "mut", text: g.bet.locked ? "Locked 90 minutes before kick-off. It will not change." : "It locks 90 minutes before kick-off and can still change until then. Betfair prices have 9% commission taken off. Legs with no Betfair price use an assumed one." }));
+          gd.append(bl);
+        }
+        var head = el("div", { class: "blk" }, el("h3", { text: g.players.length ? "Players on a streak of " + d.min_streak + " or more" : "Players on a streak" }));
+        if (!g.players.length) { head.append(el("p", { class: "mut", text: "Nobody is on a streak." })); }
+        gd.append(head);
+        g.players.forEach(function (p) {
+          var peak = Math.max.apply(null, p.last.concat([p.line]));
+          var bars = el("div", { class: "bars", "aria-hidden": "true" });
+          p.last.forEach(function (v) { bars.append(el("i", { class: v >= p.line ? "" : "miss", style: "height:" + Math.max(8, Math.round(v / peak * 100)) + "%" })); });
+          var what = el("p", { class: "what" }, p.line + "+ " + p.market.toLowerCase() + " in each of the last " + p.streak + (p.streak >= 20 ? "+" : "") + " games ");
+          if (p.status) { what.append(el("span", { class: "tag warn2", text: p.status })); }
+          var ctx = p.ctx.map(function (c) { return c.label + ": " + c.hit + "% (" + c.n + ")"; }).join(", ");
+          gd.append(el("div", { class: "pp" },
+            el("div", { class: "top" }, el("span", { class: "nm" }, p.name, el("small", { text: p.team + " " + p.pos })), el("span", { class: "pc", text: p.hit + "%" })),
+            what, bars,
+            el("p", { class: "sm", text: "Hit again " + p.hit + "% of " + p.n.toLocaleString("en-GB") + " similar streaks since " + d.seasons.slice(0, 4) + ". Fair odds " + p.fair.toFixed(2) + "." }),
+            ctx ? el("p", { class: "sm", text: "In games like this one: " + ctx }) : null,
+            p.bf ? el("p", { class: "sm", text: "Betfair line: over " + p.bf.line + " at " + p.bf.over + (p.bf.under ? ", under at " + p.bf.under : "") + ". He has cleared that line in " + p.bf.streak + " games in a row." }) : null));
+        });
+        det.append(gd);
+        if (!opened && g.bet) { det.open = true; opened = true; }
+        wrap.append(det);
       });
-      box.append(det);
+      box.append(wrap);
     });
   }
+
+  function legMark(r) { return r === "won" ? ["w", "\u2713"] : r === "lost" ? ["l", "\u2717"] : r === "void" ? ["v", "void"] : ["v", ""]; }
+  function renderPnl() {
+    var box = $("pnlBody");
+    clear(box);
+    var h = state.nhist;
+    var bets = h ? h.bets : [];
+    var counted = bets.filter(function (b) { return b.status === "won" || b.status === "lost"; });
+    var staked = 0, profit = 0, wins = 0;
+    counted.forEach(function (b) { staked += b.staked; profit += b.profit; if (b.status === "won") { wins++; } });
+    var open = bets.filter(function (b) { return b.status === "open"; }).length;
+    var ret = staked ? profit / staked * 100 : 0;
+    var cls = profit > 0 ? "good" : profit < 0 ? "bad" : "";
+    box.append(el("div", { class: "figures" },
+      el("div", null, el("small", { text: "Profit/loss" }), el("b", { class: cls, text: money(profit) }), el("span", { text: "on \u00A3" + staked + " staked" })),
+      el("div", null, el("small", { text: "Return" }), el("b", { class: cls, text: (ret > 0 ? "+" : "") + ret.toFixed(1) + "%" }), el("span", { text: "per \u00A31" })),
+      el("div", null, el("small", { text: "Bets" }), el("b", { text: String(counted.length) }), el("span", { text: wins + " won" + (open ? ", " + open + " open" : "") }))));
+    box.append(el("p", { class: "foot", text: "Each bet is \u00A310 on a combined bet: streak players plus a game leg the model agrees with. Where Betfair lists a price it is used, with your 9% commission taken off; otherwise an assumed price is used and marked. The legs are treated as one combined bet for this record. A player who doesn't play is dropped from the bet." }));
+    if (!bets.length) {
+      box.append(el("p", { class: "foot", text: "No bets yet. A bet is recorded 90 minutes before kick-off when the model finds one." }));
+      return;
+    }
+    var list = el("div", { class: "hlist" });
+    bets.forEach(function (b) {
+      var res = b.status === "won" ? "Won" : b.status === "lost" ? "Lost" : b.status === "void" ? "Void" : "Open";
+      var pl = b.status === "open" || b.status === "void" ? "" : money(b.profit);
+      var legs = el("ul", { class: "legs" });
+      b.legs.forEach(function (l) {
+        var m = legMark(l.result);
+        legs.append(el("li", null, el("span", { text: l.text + (l.actual ? " (" + l.actual + ")" : "") }), el("span", { class: m[0], text: m[1] })));
+      });
+      list.append(el("div", { class: "hc" },
+        el("div", { class: "top" }, el("span", { class: "nm", text: b.game }), el("span", { class: "pl " + (b.profit > 0 ? "good" : b.profit < 0 ? "bad" : ""), text: pl || res })),
+        el("div", { class: "when2", text: dayKey(b.kick) + ", " + res + ", odds " + b.odds.toFixed(2) }),
+        legs));
+    });
+    box.append(list);
+  }
+
+  function refreshHeader() {
+    var nfl = state.sport === "nfl";
+    $("title").textContent = nfl ? "Conor's NFL Model" : "Conor's Racing Model";
+    var st = nfl ? state.nflStamp : state.racingStamp;
+    $("updated").textContent = st ? "Last updated " + st : "";
+    var s = $("stale");
+    s.hidden = nfl || !state.stale;
+    s.textContent = state.stale;
+  }
+  function stamp(iso) {
+    return new Date(iso).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  }
+  function setSport(sp) {
+    state.sport = sp;
+    $("racing").hidden = sp !== "racing";
+    $("nflWrap").hidden = sp !== "nfl";
+    $("spRacing").setAttribute("aria-pressed", String(sp === "racing"));
+    $("spNfl").setAttribute("aria-pressed", String(sp === "nfl"));
+    refreshHeader();
+  }
+  function setNtab(t) {
+    state.ntab = t;
+    $("nflGames").hidden = t !== "games";
+    $("nflPnl").hidden = t !== "pnl";
+    $("tabGames").setAttribute("aria-pressed", String(t === "games"));
+    $("tabPnl").setAttribute("aria-pressed", String(t === "pnl"));
+  }
+  $("spRacing").addEventListener("click", function () { setSport("racing"); });
+  $("spNfl").addEventListener("click", function () { setSport("nfl"); });
+  $("tabGames").addEventListener("click", function () { setNtab("games"); });
+  $("tabPnl").addEventListener("click", function () { setNtab("pnl"); });
 
   function setTab(t) {
     state.tab = t;
     $("today").hidden = t !== "today";
     $("history").hidden = t !== "history";
-    $("nfl").hidden = t !== "nfl";
     $("tabToday").setAttribute("aria-pressed", String(t === "today"));
     $("tabHistory").setAttribute("aria-pressed", String(t === "history"));
-    $("tabNfl").setAttribute("aria-pressed", String(t === "nfl"));
   }
   $("tabToday").addEventListener("click", function () { setTab("today"); });
   $("tabHistory").addEventListener("click", function () { setTab("history"); });
-  $("tabNfl").addEventListener("click", function () { setTab("nfl"); });
 
   fetchJson("today.json").then(function (d) {
     state.data = d;
     var when = new Date(d.updated);
-    $("updated").textContent = "Last updated " + when.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    state.racingStamp = stamp(d.updated);
     var hours = (Date.now() - when.getTime()) / 3600000;
     if (hours > 4) {
-      var s = $("stale");
-      s.hidden = false;
-      s.textContent = "This page is " + Math.floor(hours) + " hours old. The hourly update on the laptop has stopped, so it may have gone to sleep or lost its connection.";
+      state.stale = "This page is " + Math.floor(hours) + " hours old. The hourly update on the laptop has stopped, so it may have gone to sleep or lost its connection.";
     }
+    refreshHeader();
     var now = new Date(), hhmm = ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2);
     var best = null;
     d.meetings.forEach(function (m, mi) {
@@ -605,7 +770,8 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     $("raceCard").textContent = "Couldn't load today's races. Try again in a minute.";
   });
   fetchJson("history.json").then(function (h) { state.hist = h; renderHistory(); }).catch(function () { renderHistory(); });
-  fetchJson("nfl.json").then(function (n) { state.nfl = n; renderNfl(); }).catch(function () { renderNfl(); });
+  fetchJson("nfl.json").then(function (n) { state.nfl = n; state.nflStamp = stamp(n.updated); refreshHeader(); renderNfl(); }).catch(function () { renderNfl(); });
+  fetchJson("nfl_history.json").then(function (h) { state.nhist = h; renderPnl(); }).catch(function () { renderPnl(); });
 })();
 </script>
 </body>
