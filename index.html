@@ -226,6 +226,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
   function outcome(v) {
     return v === 1 ? "Won" : v === "NR" ? "Non-runner, void" : v === "Placed" ? "Placed" : "Lost";
   }
+  function resultLabel(f) { return f === 1 ? "Won" : f === "NR" ? "Non-runner" : String(f); }
   function tagFor(role) { return role === "NAP" ? "NAP" : role === "Next Best" ? "NB" : ""; }
   function shortDate(iso) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
@@ -432,7 +433,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
         el("span", { class: "pl " + cls, text: money(b.profit) })),
       el("p", { class: "when2", text: b.race + ", " + shortDate(b.date) }),
       el("div", { class: "cols" },
-        fact("Bet", b.bet), fact("Odds", String(b.odds)), fact("Result", b.finished === 1 ? "Won" : String(b.finished)), fact("Staked", "\u00A3" + b.staked)));
+        fact("Bet", b.bet), fact("Odds", String(b.odds)), fact("Result", resultLabel(b.finished)), fact("Staked", "\u00A3" + b.staked)));
   }
 
   function recordBlock(box, rows, emptyText) {
@@ -440,14 +441,17 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
       box.append(el("p", { class: "foot", text: emptyText }));
       return;
     }
-    var staked = 0, profit = 0, wins = 0;
-    rows.forEach(function (b) { staked += b.staked; profit += b.profit; if (b.finished === 1) { wins++; } });
+    var staked = 0, profit = 0, wins = 0, counted = 0, voids = 0;
+    rows.forEach(function (b) {
+      if (b.finished === "NR") { voids++; return; }   // a non-runner is listed but never counted
+      counted++; staked += b.staked; profit += b.profit; if (b.finished === 1) { wins++; }
+    });
     var roi = staked ? profit / staked * 100 : 0;
     var cls = profit > 0 ? "good" : (profit < 0 ? "bad" : "");
     box.append(el("div", { class: "figures" },
       el("div", null, el("small", { text: "Profit / loss" }), el("b", { class: cls, text: money(profit) }), el("span", { text: "\u00A3" + staked + " staked" })),
       el("div", null, el("small", { text: "Return" }), el("b", { class: cls, text: (roi > 0 ? "+" : roi < 0 ? "\u2212" : "") + Math.abs(roi).toFixed(1) + "%" }), el("span", { text: "of stakes" })),
-      el("div", null, el("small", { text: "Bets" }), el("b", { text: String(rows.length) }), el("span", { text: wins + (wins === 1 ? " winner" : " winners") }))));
+      el("div", null, el("small", { text: "Bets" }), el("b", { text: String(counted) }), el("span", { text: wins + (wins === 1 ? " winner" : " winners") + (voids ? ", " + voids + " non-runner" + (voids === 1 ? "" : "s") + " not counted" : "") }))));
 
     var head = el("tr");
     ["Date", "Race", "Horse", "Bet", "Odds", "Result", "Staked", "Profit"].forEach(function (c, i) { head.append(el("th", { scope: "col", class: i > 3 ? "r nw" : "", text: c })); });
@@ -458,7 +462,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
         el("td", { class: "nw", text: b.date }), el("td", { text: b.race }),
         el("th", { scope: "row" }, b.horse, tag ? el("span", { class: "tag", style: "margin-left:6px", text: tag }) : null),
         el("td", { text: b.bet }),
-        el("td", { class: "r nw", text: String(b.odds) }), el("td", { class: "r nw", text: b.finished === 1 ? "Won" : String(b.finished) }),
+        el("td", { class: "r nw", text: String(b.odds) }), el("td", { class: "r nw", text: resultLabel(b.finished) }),
         el("td", { class: "r nw", text: "\u00A3" + b.staked }),
         el("td", { class: "r nw " + (b.profit > 0 ? "good" : b.profit < 0 ? "bad" : ""), text: money(b.profit) })));
     });
@@ -474,7 +478,10 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     var picks = (hist.picks || []).map(function (p) { var q = {}; Object.keys(p).forEach(function (k) { q[k] = p[k]; }); q.bet = "Win"; return q; });
     var napRows = picks.filter(function (p) { return p.role === "NAP"; });
     var nbRows = picks.filter(function (p) { return p.role === "Next Best"; });
-    var all = (hist.bets || []).concat(picks).sort(function (a, b) {
+    var pickKeys = {};
+    picks.forEach(function (p) { pickKeys[p.date + "|" + p.race + "|" + p.horse] = true; });
+    var calls = (hist.bets || []).filter(function (b) { return !pickKeys[b.date + "|" + b.race + "|" + b.horse]; });
+    var all = calls.concat(picks).sort(function (a, b) {
       return (a.date + a.race) < (b.date + b.race) ? -1 : (a.date + a.race) > (b.date + b.race) ? 1 : 0;
     });
     var views = [
