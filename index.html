@@ -150,6 +150,27 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
 .hc .pl{flex:0 0 auto;font-weight:700;font-size:18px}
 .hc .when2{font-size:14.5px;color:var(--mute)}
 .htable{display:none;padding:0 var(--s4) var(--s3)}
+
+/* nfl */
+.ng{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-box);overflow:hidden}
+.ng summary{list-style:none;cursor:pointer;padding:var(--s4);display:flex;flex-direction:column;gap:var(--s1);min-height:56px}
+.ng summary::-webkit-details-marker{display:none}
+.ng .gt{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3)}
+.ng .gt b{font-size:18px;line-height:1.3}
+.ng .gt span{font-size:14px;color:var(--mute);white-space:nowrap}
+.ng .gf{font-size:14.5px;color:var(--mute);line-height:1.4}
+.ng[open] summary{border-bottom:1px solid var(--rule)}
+.np{padding:var(--s4);border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:var(--s2)}
+.np:first-of-type{border-top:0}
+.np .top{display:flex;align-items:baseline;gap:var(--s3);justify-content:space-between}
+.np .nm{font-weight:700;font-size:17px;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+.np .pc{font-weight:700;font-size:18px;white-space:nowrap}
+.np .what{font-size:15px;line-height:1.4}
+.np .sm{font-size:14px;color:var(--mute);line-height:1.5}
+.bars{display:flex;gap:3px;align-items:flex-end;height:28px}
+.bars i{flex:1 1 0;background:var(--accent);border-radius:2px;min-height:2px}
+.bars i.miss{background:var(--rule)}
+.tag.warn2{background:var(--amber);color:#101513}
 </style>
 </head>
 <body>
@@ -165,6 +186,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
   <div class="tabs" role="group" aria-label="Choose a view">
     <button class="tab" type="button" id="tabToday" aria-pressed="true">Today's races</button>
     <button class="tab" type="button" id="tabHistory" aria-pressed="false">History</button>
+    <button class="tab" type="button" id="tabNfl" aria-pressed="false">NFL</button>
   </div>
 
   <section id="today" class="stack" aria-label="Today's races">
@@ -179,6 +201,11 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
   <section id="history" hidden class="stack" aria-label="History">
     <div class="seg" id="histTabs" role="group" aria-label="Choose a record"></div>
     <div class="stack" id="historyBody" style="gap:var(--s4)"></div>
+  </section>
+
+  <section id="nfl" hidden class="stack" aria-label="NFL">
+    <p class="foot" id="nflIntro"></p>
+    <div class="stack" id="nflBody" style="gap:var(--s3)"></div>
   </section>
 </div>
 
@@ -208,7 +235,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
   function $(id) { return document.getElementById(id); }
   function clear(node) { while (node.firstChild) { node.removeChild(node.firstChild); } }
 
-  var state = { tab: "today", meet: 0, race: 0, hsub: "all", data: null, hist: null };
+  var state = { tab: "today", meet: 0, race: 0, hsub: "all", data: null, hist: null, nfl: null };
 
   function fetchJson(url) {
     return fetch(url + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) {
@@ -499,15 +526,61 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     recordBlock(box, cur[2], cur[3]);
   }
 
+  function nflDate(g) {
+    var d = new Date(g.date + "T12:00:00");
+    return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  }
+  function spreadText(g) {
+    if (g.spread === 0) { return "Pick'em"; }
+    var fav = g.spread > 0 ? g.home : g.away;
+    return fav + " by " + Math.abs(g.spread);
+  }
+  function renderNfl() {
+    var box = $("nflBody");
+    clear(box);
+    var d = state.nfl;
+    if (!d) { box.append(el("p", { class: "foot", text: "No NFL data yet. It appears after the next update." })); return; }
+    $("nflIntro").textContent = "Players who cleared the same number in each of their last " + d.min_streak + " or more games, with half or more of the offensive snaps. " +
+      "The percentage is how often that happened again next game in " + d.seasons + ". These are not tips and there is no price here: compare the fair odds with what you can get.";
+    if (!d.games.length) { box.append(el("p", { class: "foot", text: "No games in the next week." })); return; }
+    var firstWith = -1;
+    d.games.forEach(function (g, gi) { if (firstWith < 0 && g.players.length) { firstWith = gi; } });
+    d.games.forEach(function (g, gi) {
+      var det = el("details", { class: "ng" });
+      if (gi === firstWith) { det.open = true; }
+      det.append(el("summary", null,
+        el("div", { class: "gt" }, el("b", { text: g.away + " at " + g.home }), el("span", { text: nflDate(g) })),
+        el("div", { class: "gf", text: spreadText(g) + " \u00B7 total " + g.total + " \u00B7 " + g.players.length + (g.players.length === 1 ? " player" : " players") + " on a streak" })));
+      if (!g.players.length) { det.append(el("p", { class: "np sm", text: "Nobody is on a streak of " + d.min_streak + " or more." })); }
+      g.players.forEach(function (p) {
+        var peak = Math.max.apply(null, p.last.concat([p.line]));
+        var bars = el("div", { class: "bars", "aria-hidden": "true" });
+        p.last.forEach(function (v) { bars.append(el("i", { class: v >= p.line ? "" : "miss", style: "height:" + Math.max(8, Math.round(v / peak * 100)) + "%" })); });
+        var top = el("div", { class: "top" }, el("span", { class: "nm" }, p.name, " ", el("span", { class: "mute", text: p.team + " " + p.pos })),
+          el("span", { class: "pc", text: p.hit + "%" }));
+        var what = el("p", { class: "what" }, p.line + "+ " + p.market.toLowerCase() + " in each of the last " + p.streak + (p.streak >= 20 ? "+" : "") + " games ");
+        if (p.status) { what.append(el("span", { class: "tag warn2", text: p.status })); }
+        var ctx = p.ctx.map(function (c) { return c.label + ": " + c.hit + "% (" + c.n + ")"; }).join(" \u00B7 ");
+        det.append(el("div", { class: "np" }, top, what, bars,
+          el("p", { class: "sm", text: "Hit again " + p.hit + "% of " + p.n.toLocaleString("en-GB") + " similar streaks. Fair odds " + p.fair.toFixed(2) + "." }),
+          ctx ? el("p", { class: "sm", text: "In games like this one: " + ctx }) : null));
+      });
+      box.append(det);
+    });
+  }
+
   function setTab(t) {
     state.tab = t;
     $("today").hidden = t !== "today";
     $("history").hidden = t !== "history";
+    $("nfl").hidden = t !== "nfl";
     $("tabToday").setAttribute("aria-pressed", String(t === "today"));
     $("tabHistory").setAttribute("aria-pressed", String(t === "history"));
+    $("tabNfl").setAttribute("aria-pressed", String(t === "nfl"));
   }
   $("tabToday").addEventListener("click", function () { setTab("today"); });
   $("tabHistory").addEventListener("click", function () { setTab("history"); });
+  $("tabNfl").addEventListener("click", function () { setTab("nfl"); });
 
   fetchJson("today.json").then(function (d) {
     state.data = d;
@@ -532,6 +605,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     $("raceCard").textContent = "Couldn't load today's races. Try again in a minute.";
   });
   fetchJson("history.json").then(function (h) { state.hist = h; renderHistory(); }).catch(function () { renderHistory(); });
+  fetchJson("nfl.json").then(function (n) { state.nfl = n; renderNfl(); }).catch(function () { renderNfl(); });
 })();
 </script>
 </body>
