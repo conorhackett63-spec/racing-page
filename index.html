@@ -81,7 +81,7 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
   </header>
 
   <div class="note" id="stale" hidden role="alert"></div>
-  <div class="note"><strong>Paper-trading only.</strong> The model is still being built, so there are no real bet calls yet. Do not bet money on anything shown here. Every future call is recorded here so its record can be checked honestly.</div>
+  <div class="note"><strong>Paper-trading only.</strong> Calls come from simple market rules while the real model is still being built. Do not bet money on anything shown here. A call locks 90 minutes before the off and is then recorded in History, win or lose.</div>
 
   <div class="bar" role="group" aria-label="Choose a view">
     <button class="tab" type="button" id="tabToday" aria-pressed="true">Today's races</button>
@@ -170,7 +170,7 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
     var m = state.data.meetings[state.meet];
     if (!m) { return; }
     m.races.forEach(function (r, i) {
-      var tag = r.call && r.call.type === "bet" ? "Bet" : "";
+      var tag = r.call && r.call.type === "bet" ? (r.call.status === "locked" ? "Bet" : "Bet?") : "";
       box.append(el("button", {
         class: "race", type: "button", "aria-pressed": String(i === state.race),
         onclick: function () { state.race = i; renderRaceList(); renderCard(); }
@@ -195,19 +195,27 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
       el("h3", { text: r.time + " " + m.course + (r.name ? " \u2013 " + r.name : "") }),
       el("div", { class: "chips" }, chips)));
 
-    if (r.call && r.call.type === "bet") {
+    var c = r.call;
+    var stat = c ? (c.status === "locked" ? "Locked 90 minutes before the off" : "Provisional: may change until 90 minutes before the off") : "";
+    var done = c && c.settled !== undefined ? (c.settled === 1 ? "Won" : (c.settled === "NR" ? "Non-runner, void" : (c.settled === "Placed" ? "Placed" : "Lost"))) : "";
+    if (c && c.type === "bet") {
       box.append(el("div", { class: "call bet", role: "status" },
         el("span", { class: "pill bet", text: "BET" }),
-        el("p", { text: " " + r.call.horse + (r.call.odds ? " at " + r.call.odds : ""), style: "display:inline;font-weight:700;font-size:18px" }),
-        el("p", { class: "mute", text: r.call.reason || "" })));
-    } else if (r.call && r.call.type === "nobet") {
+        el("p", { text: " " + c.bet + ": " + c.horse + (c.odds ? " at " + c.odds : ""), style: "display:inline;font-weight:700;font-size:18px" }),
+        el("p", { class: "mute", text: c.reason || "" }),
+        el("p", { class: "mute", text: stat + (done ? ". Result: " + done : "") })));
+    } else if (c && c.type === "nobet") {
       box.append(el("div", { class: "call", role: "status" },
         el("span", { class: "pill", text: "NO BET" }),
-        el("p", { class: "mute", text: r.call.reason || "" })));
+        el("p", { class: "mute", text: c.reason || "" }),
+        el("p", { class: "mute", text: stat })));
     } else {
       box.append(el("div", { class: "call", role: "status" },
         el("span", { class: "pill", text: "NO CALL YET" }),
-        el("p", { class: "mute", style: "margin-top:6px", text: "Bet or No bet needs live Betfair prices and the model, which are not connected yet." })));
+        el("p", { class: "mute", style: "margin-top:6px", text: "Betfair prices for this race have not been picked up yet. The page refreshes about once an hour." })));
+    }
+    if (r.result && r.result.winner) {
+      box.append(el("p", { class: "foot", style: "margin:0 18px 12px", text: "Winner: " + r.result.winner }));
     }
 
     var cols = [["No.", ""], ["Horse", ""], ["Jockey", ""], ["Trainer", ""], ["Draw", "r"], ["Weight", "r"], ["OR", "r"], ["Age", "r"], ["Days off", "r"], ["Gear", ""], ["Form", ""]];
@@ -241,7 +249,7 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
     if (!bets.length) {
       box.append(el("div", { class: "panel" },
         el("p", { text: "No bets recorded yet." }),
-        el("p", { class: "mute", style: "margin-top:6px", text: "This tab will show every bet the model calls and how it settles, with a running profit and loss at \u00A310 a bet and 9% commission. It starts filling once the model is making real calls." })));
+        el("p", { class: "mute", style: "margin-top:6px", text: "This tab shows every locked call and how it settled, with a running profit and loss at \u00A310 a bet and 9% commission. It fills as locked calls finish." })));
       return;
     }
     var staked = 0, profit = 0, wins = 0;
@@ -278,12 +286,12 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
   fetchJson("today.json").then(function (d) {
     state.data = d;
     var when = new Date(d.updated);
-    $("updated").textContent = "Cards updated " + when.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    $("updated").textContent = "Updated " + when.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
     var hours = (Date.now() - when.getTime()) / 3600000;
-    if (hours > 20) {
+    if (hours > 4) {
       var s = $("stale");
       s.hidden = false;
-      s.textContent = "These cards are " + Math.floor(hours) + " hours old. If today's racing isn't showing, the daily update on the laptop has not run.";
+      s.textContent = "These cards are " + Math.floor(hours) + " hours old. If so, the hourly update on the laptop has stopped (asleep or offline).";
     }
     renderToday();
   }).catch(function () {
