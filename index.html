@@ -76,6 +76,7 @@ td.frm{overflow-wrap:anywhere;min-width:64px}
 tbody th{background:transparent;font-weight:600;color:var(--ink)}
 tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
 .runners{display:none}
+.hcards{display:none}
 .picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 .pick{text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--greenline);background:var(--greenbg);display:flex;flex-direction:column;gap:4px;min-height:44px}
 .pick .who{font-weight:700;font-size:18px;line-height:1.25}
@@ -90,6 +91,17 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
 /* phone portrait: each runner is a card, no sideways scrolling */
 @media (max-width:719px){
   .wide{display:none}
+  .hcards{display:flex;flex-direction:column;gap:8px}
+  .hc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);display:flex;flex-direction:column;gap:5px}
+  .hc .top{display:flex;align-items:baseline;gap:8px}
+  .hc .nm{flex:1 1 auto;font-weight:700;font-size:17px;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+  .hc .pl{flex:0 0 auto;font-weight:700;font-size:18px}
+  .hc .sub2{font-size:14px;color:var(--mute)}
+  .hc .meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
+  .hc .meta b{font-weight:600;color:var(--mute);margin-right:4px}
+  #historyBody .stats{gap:8px}
+  #historyBody .stat{flex:1 1 0;min-width:0;padding:10px 12px}
+  #historyBody .stat b{font-size:21px}
   .runners{display:flex;flex-direction:column;gap:8px;padding:0 14px 6px}
   .runner{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:var(--card)}
   .rh{display:flex;align-items:baseline;gap:10px}
@@ -407,6 +419,30 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
 
   function renderToday() { renderPicks(); renderMeetings(); if (state.data.meetings.length) { renderRaceList(); renderCard(); } else { clear($("raceList")); clear($("raceCard")); } }
 
+  function shortDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    if (!m) { return iso || ""; }
+    var mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][parseInt(m[2], 10) - 1];
+    return parseInt(m[3], 10) + " " + mon;
+  }
+
+  function resultText(f) { return f === 1 ? "Won" : String(f); }
+
+  function betCard(b) {
+    var tag = tagFor(b.role);
+    var cls = b.profit > 0 ? "good" : (b.profit < 0 ? "bad" : "");
+    return el("div", { class: "hc" },
+      el("div", { class: "top" },
+        el("span", { class: "nm" }, b.horse, tag ? el("span", { class: "pill bet", style: "margin-left:6px;padding:1px 7px;font-size:11.5px", text: tag }) : null),
+        el("span", { class: "pl " + cls, text: money(b.profit) })),
+      el("div", { class: "sub2", text: b.race + " \u00B7 " + shortDate(b.date) }),
+      el("div", { class: "meta" },
+        el("span", null, el("b", { text: "Bet" }), b.bet),
+        el("span", null, el("b", { text: "Odds" }), String(b.odds)),
+        el("span", null, el("b", { text: "Result" }), resultText(b.finished)),
+        el("span", null, el("b", { text: "Staked" }), "\u00A3" + b.staked)));
+  }
+
   function tagFor(role) { return role === "NAP" ? "NAP" : role === "Next Best" ? "NB" : ""; }
 
   function recordBlock(box, rows, emptyText) {
@@ -420,7 +456,7 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
     var cls = profit > 0 ? "good" : (profit < 0 ? "bad" : "");
     box.append(el("div", { class: "stats" },
       el("div", { class: "stat" }, el("span", { text: "Profit / loss" }), el("b", { class: cls, text: money(profit) }), el("span", { text: "\u00A3" + staked + " staked" })),
-      el("div", { class: "stat" }, el("span", { text: "Return on stakes" }), el("b", { class: cls, text: (roi > 0 ? "+" : roi < 0 ? "\u2212" : "") + Math.abs(roi).toFixed(1) + "%" }), el("span", { text: "profit \u00F7 staked" })),
+      el("div", { class: "stat" }, el("span", { text: "Return" }), el("b", { class: cls, text: (roi > 0 ? "+" : roi < 0 ? "\u2212" : "") + Math.abs(roi).toFixed(1) + "%" }), el("span", { text: "of stakes" })),
       el("div", { class: "stat" }, el("span", { text: "Bets" }), el("b", { text: String(rows.length) }), el("span", { text: wins + " winners" }))));
     var head = el("tr");
     ["Date", "Race", "Horse", "Bet", "Odds", "Result", "Staked", "Profit"].forEach(function (c, i) { head.append(el("th", { scope: "col", class: i > 3 ? "r" : "", text: c })); });
@@ -428,14 +464,15 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
     rows.slice().reverse().forEach(function (b) {
       var tag = tagFor(b.role);
       body.append(el("tr", null,
-        el("td", { text: b.date }), el("td", { text: b.race }),
+        el("td", { class: "nw", text: b.date }), el("td", { text: b.race }),
         el("th", { scope: "row" }, b.horse, tag ? el("span", { class: "pill bet", style: "margin-left:6px;padding:1px 7px;font-size:11.5px", text: tag }) : null),
         el("td", { text: b.bet }),
-        el("td", { class: "r", text: String(b.odds) }), el("td", { class: "r", text: b.finished === 1 ? "Won" : String(b.finished) }),
-        el("td", { class: "r", text: "\u00A3" + b.staked }),
-        el("td", { class: "r " + (b.profit > 0 ? "good" : b.profit < 0 ? "bad" : ""), text: money(b.profit) })));
+        el("td", { class: "r nw", text: String(b.odds) }), el("td", { class: "r nw", text: b.finished === 1 ? "Won" : String(b.finished) }),
+        el("td", { class: "r nw", text: "\u00A3" + b.staked }),
+        el("td", { class: "r nw " + (b.profit > 0 ? "good" : b.profit < 0 ? "bad" : ""), text: money(b.profit) })));
     });
-    box.append(el("div", { class: "panel" }, el("div", { class: "scroll", style: "padding:0" }, el("table", { style: "min-width:560px" }, el("thead", null, head), body))));
+    box.append(el("div", { class: "panel wide" }, el("div", { class: "scroll", style: "padding:0" }, el("table", { style: "min-width:560px" }, el("thead", null, head), body))));
+    box.append(el("div", { class: "hcards" }, rows.slice().reverse().map(betCard)));
   }
 
   function renderHistory() {
