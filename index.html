@@ -76,6 +76,11 @@ td.frm{overflow-wrap:anywhere;min-width:64px}
 tbody th{background:transparent;font-weight:600;color:var(--ink)}
 tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
 .runners{display:none}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.pick{text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--greenline);background:var(--greenbg);display:flex;flex-direction:column;gap:4px;min-height:44px}
+.pick .who{font-weight:700;font-size:18px;line-height:1.25}
+.pick .where{font-size:14px;color:var(--mute)}
+.pick .res{font-size:14px;font-weight:600}
 .hw{margin:0 14px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .hw h4{margin:0 0 6px;font-size:15px}
 .hw ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:14.5px;line-height:1.4}
@@ -153,6 +158,7 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
 
   <section id="today" aria-label="Today's races">
     <div style="display:flex;flex-direction:column;gap:10px">
+      <div id="picks"></div>
       <h2>Race meetings</h2>
       <div class="strip" id="meetings"></div>
       <div class="cols">
@@ -196,7 +202,7 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
   function $(id) { return document.getElementById(id); }
   function clear(node) { while (node.firstChild) { node.removeChild(node.firstChild); } }
 
-  var state = { tab: "today", meet: 0, race: 0, data: null, hist: null };
+  var state = { tab: "today", meet: 0, race: 0, hsub: "all", data: null, hist: null };
 
   function fetchJson(url) {
     return fetch(url + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) {
@@ -210,6 +216,46 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
     var a = Math.abs(r);
     var t = Number.isInteger(a) ? String(a) : a.toFixed(2);
     return r > 0 ? "+\u00A3" + t : (r < 0 ? "\u2212\u00A3" + t : "\u00A30");
+  }
+
+  function pickFor(course, time) {
+    var ps = (state.data && state.data.picks) || [];
+    for (var i = 0; i < ps.length; i++) { if (ps[i].course === course && ps[i].time === time) { return ps[i]; } }
+    return null;
+  }
+
+  function goToRace(course, time) {
+    var ms = state.data.meetings;
+    for (var i = 0; i < ms.length; i++) {
+      if (ms[i].course !== course) { continue; }
+      for (var j = 0; j < ms[i].races.length; j++) {
+        if (ms[i].races[j].time === time) { state.meet = i; state.race = j; renderToday(); $("raceList").scrollIntoView({ block: "start" }); return; }
+      }
+    }
+  }
+
+  function outcome(v) {
+    return v === 1 ? "Won" : v === "NR" ? "Non-runner, void" : v === "Placed" ? "Placed" : "Lost";
+  }
+
+  function renderPicks() {
+    var box = $("picks");
+    clear(box);
+    var ps = (state.data && state.data.picks) || [];
+    if (!ps.length) {
+      box.append(el("p", { class: "mute", text: "The day's NAP and Next Best are chosen at 10:00 from the likeliest winners on the card." }));
+      return;
+    }
+    box.append(el("h2", { text: "Today's NAP and Next Best", style: "margin-bottom:8px" }));
+    box.append(el("div", { class: "picks" }, ps.map(function (p) {
+      return el("button", { class: "pick", type: "button", onclick: function () { goToRace(p.course, p.time); } },
+        el("span", { class: "pill bet", text: p.role, style: "align-self:flex-start" }),
+        el("span", { class: "who", text: p.horse + " at " + p.odds }),
+        el("span", { class: "where", text: p.time + " " + p.course }),
+        el("span", { class: "where", text: p.reason || "" }),
+        p.settled !== null && p.settled !== undefined ? el("span", { class: "res", text: "Result: " + outcome(p.settled) }) : null);
+    })));
+    box.append(el("p", { class: "foot", style: "padding:6px 0 0", text: "Chosen once, at 10:00, and never changed. Win bets, \u00A310 each, tracked separately in History." }));
   }
 
   function renderMeetings() {
@@ -243,7 +289,8 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
     if (!m) { return; }
     m.races.forEach(function (r, i) {
       var c = r.call;
-      var tag = c && c.type === "bet" ? (c.status === "locked" ? "Bet" : "Bet?") : "";
+      var pk = pickFor(m.course, r.time);
+      var tag = pk ? (pk.role === "NAP" ? "NAP" : "2nd pick") : (c && c.type === "bet" ? (c.status === "locked" ? "Bet" : "Bet?") : "");
       box.append(el("button", {
         class: "race", type: "button", "aria-pressed": String(i === state.race),
         "aria-label": r.time + (tag ? ", " + (tag === "Bet" ? "bet" : "possible bet") : ""),
@@ -294,6 +341,14 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
       el("h3", { text: r.time + " " + m.course + (r.name ? " \u2013 " + r.name : "") }),
       el("div", { class: "chips" }, chips)));
 
+    var pk2 = pickFor(m.course, r.time);
+    if (pk2) {
+      box.append(el("div", { class: "call bet", role: "status" },
+        el("span", { class: "pill bet", text: pk2.role }),
+        el("p", { class: "big", text: pk2.horse + " at " + pk2.odds }),
+        el("p", { class: "mute", text: pk2.reason || "" }),
+        pk2.settled !== null && pk2.settled !== undefined ? el("p", { class: "mute", text: "Result: " + outcome(pk2.settled) }) : null));
+    }
     var c = r.call;
     var stat1 = c ? (c.status === "locked" ? "Locked 90 minutes before the off" : "Provisional: may change until 90 minutes before the off") : "";
     var done = c && c.settled !== undefined ? (c.settled === 1 ? "Won" : (c.settled === "NR" ? "Non-runner, void" : (c.settled === "Placed" ? "Placed" : "Lost"))) : "";
@@ -350,37 +405,62 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
     box.append(el("p", { class: "foot", text: "Weight is stones-pounds. OR is the official rating. Off is days since the last run. Form reads left to right, oldest to latest." }));
   }
 
-  function renderToday() { renderMeetings(); if (state.data.meetings.length) { renderRaceList(); renderCard(); } else { clear($("raceList")); clear($("raceCard")); } }
+  function renderToday() { renderPicks(); renderMeetings(); if (state.data.meetings.length) { renderRaceList(); renderCard(); } else { clear($("raceList")); clear($("raceCard")); } }
 
-  function renderHistory() {
-    var box = $("historyBody");
-    clear(box);
-    var bets = (state.hist && state.hist.bets) || [];
-    if (!bets.length) {
-      box.append(el("div", { class: "panel" },
-        el("p", { text: "No bets recorded yet." }),
-        el("p", { class: "mute", style: "margin-top:6px", text: "This tab shows every locked call and how it settled, with a running profit and loss at \u00A310 a bet and 9% commission. It fills as locked calls finish." })));
+  function tagFor(role) { return role === "NAP" ? "NAP" : role === "Next Best" ? "NB" : ""; }
+
+  function recordBlock(box, rows, emptyText) {
+    if (!rows.length) {
+      box.append(el("div", { class: "panel" }, el("p", { class: "mute", text: emptyText })));
       return;
     }
     var staked = 0, profit = 0, wins = 0;
-    bets.forEach(function (b) { staked += b.staked; profit += b.profit; if (b.finished === 1) { wins++; } });
+    rows.forEach(function (b) { staked += b.staked; profit += b.profit; if (b.finished === 1) { wins++; } });
     var roi = staked ? profit / staked * 100 : 0;
     var cls = profit > 0 ? "good" : (profit < 0 ? "bad" : "");
     box.append(el("div", { class: "stats" },
       el("div", { class: "stat" }, el("span", { text: "Profit / loss" }), el("b", { class: cls, text: money(profit) }), el("span", { text: "\u00A3" + staked + " staked" })),
       el("div", { class: "stat" }, el("span", { text: "Return on stakes" }), el("b", { class: cls, text: (roi > 0 ? "+" : roi < 0 ? "\u2212" : "") + Math.abs(roi).toFixed(1) + "%" }), el("span", { text: "profit \u00F7 staked" })),
-      el("div", { class: "stat" }, el("span", { text: "Bets" }), el("b", { text: String(bets.length) }), el("span", { text: wins + " winners" }))));
+      el("div", { class: "stat" }, el("span", { text: "Bets" }), el("b", { text: String(rows.length) }), el("span", { text: wins + " winners" }))));
     var head = el("tr");
-    ["Date", "Race", "Horse", "Bet", "Odds", "Finished", "Staked", "Profit"].forEach(function (c, i) { head.append(el("th", { scope: "col", class: i > 3 ? "r" : "", text: c })); });
+    ["Date", "Race", "Horse", "Bet", "Odds", "Result", "Staked", "Profit"].forEach(function (c, i) { head.append(el("th", { scope: "col", class: i > 3 ? "r" : "", text: c })); });
     var body = el("tbody");
-    bets.slice().reverse().forEach(function (b) {
+    rows.slice().reverse().forEach(function (b) {
+      var tag = tagFor(b.role);
       body.append(el("tr", null,
-        el("td", { text: b.date }), el("td", { text: b.race }), el("th", { scope: "row", text: b.horse }), el("td", { text: b.bet }),
-        el("td", { class: "r", text: String(b.odds) }), el("td", { class: "r", text: String(b.finished) }),
+        el("td", { text: b.date }), el("td", { text: b.race }),
+        el("th", { scope: "row" }, b.horse, tag ? el("span", { class: "pill bet", style: "margin-left:6px;padding:1px 7px;font-size:11.5px", text: tag }) : null),
+        el("td", { text: b.bet }),
+        el("td", { class: "r", text: String(b.odds) }), el("td", { class: "r", text: b.finished === 1 ? "Won" : String(b.finished) }),
         el("td", { class: "r", text: "\u00A3" + b.staked }),
         el("td", { class: "r " + (b.profit > 0 ? "good" : b.profit < 0 ? "bad" : ""), text: money(b.profit) })));
     });
     box.append(el("div", { class: "panel" }, el("div", { class: "scroll", style: "padding:0" }, el("table", { style: "min-width:560px" }, el("thead", null, head), body))));
+  }
+
+  function renderHistory() {
+    var box = $("historyBody");
+    clear(box);
+    var hist = state.hist || {};
+    var picks = (hist.picks || []).map(function (p) { var q = {}; Object.keys(p).forEach(function (k) { q[k] = p[k]; }); q.bet = "Win"; return q; });
+    var napRows = picks.filter(function (p) { return p.role === "NAP"; });
+    var nbRows = picks.filter(function (p) { return p.role === "Next Best"; });
+    var all = (hist.bets || []).concat(picks).sort(function (a, b) {
+      return (a.date + a.race) < (b.date + b.race) ? -1 : (a.date + a.race) > (b.date + b.race) ? 1 : 0;
+    });
+    var views = [
+      ["all", "All bets", all, "No bets recorded yet. Every locked call and every NAP and Next Best appears here once it settles, at \u00A310 a bet and 9% commission."],
+      ["nap", "NAP", napRows, "No NAP settled yet. The NAP is chosen each morning at 10:00 and tracked here as a \u00A310 win bet."],
+      ["nb", "Next Best", nbRows, "No Next Best settled yet. It is chosen each morning at 10:00 and tracked here as a \u00A310 win bet."]
+    ];
+    var bar = el("div", { class: "bar", role: "group", "aria-label": "Choose a record" });
+    views.forEach(function (v) {
+      bar.append(el("button", { class: "tab", type: "button", "aria-pressed": String(state.hsub === v[0]),
+        onclick: function () { state.hsub = v[0]; renderHistory(); } }, v[1]));
+    });
+    box.append(bar);
+    var cur = views.filter(function (v) { return v[0] === state.hsub; })[0] || views[0];
+    recordBlock(box, cur[2], cur[3]);
   }
 
   function setTab(t) {
