@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Racing Model</title>
 <style>
 :root{
@@ -19,55 +19,111 @@
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-.wrap{max-width:1200px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:16px}
-h1{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.01em}
-h2{margin:0;font-size:19px}
-h3{margin:0;font-size:17px}
+.wrap{max-width:1200px;margin:0 auto;padding:16px max(14px,env(safe-area-inset-right)) 48px max(14px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:28px;line-height:1.1;letter-spacing:-.01em}
+h2{margin:0;font-size:18px}
+h3{margin:0;font-size:17px;line-height:1.25}
 p{margin:0}
 .mute{color:var(--mute)}
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 12px}
-.note{background:var(--warnbg);border:1px solid var(--warnline);color:var(--warnink);border-radius:10px;padding:12px 14px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:4px 12px}
+#updated{font-size:13.5px}
+.note{background:var(--warnbg);border:1px solid var(--warnline);color:var(--warnink);border-radius:10px;padding:10px 14px;font-size:14px}
+details.note summary{cursor:pointer;font-weight:600;list-style-position:inside;min-height:24px}
+details.note p{margin-top:8px}
 .bar{display:flex;flex-wrap:wrap;gap:8px}
-button{font:inherit;cursor:pointer;color:var(--ink)}
+button{font:inherit;cursor:pointer;color:var(--ink);-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
-.tab{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--btnline);background:var(--btn);font-weight:600}
+.tab{min-height:46px;flex:1 1 0;padding:0 16px;border-radius:999px;border:1px solid var(--btnline);background:var(--btn);font-weight:600}
 .tab[aria-pressed="true"]{background:var(--on);color:var(--onink);border-color:var(--on)}
-.meet{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--btnline);background:var(--btn);text-align:left;display:flex;flex-direction:column;gap:2px}
+/* meetings and races: one swipeable row each on phones and tablets */
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px;margin:0 -2px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.strip>*{flex:0 0 auto;scroll-snap-align:start}
+.meet{min-height:50px;padding:8px 14px;border-radius:12px;border:1px solid var(--btnline);background:var(--btn);text-align:left;display:flex;flex-direction:column;gap:2px}
 .meet[aria-pressed="true"]{background:var(--on);color:var(--onink);border-color:var(--on)}
-.meet small{font-size:13px;color:var(--mute)}
+.meet small{font-size:13px;color:var(--mute);white-space:nowrap}
 .meet[aria-pressed="true"] small{color:var(--onink);opacity:.8}
-.cols{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
-.list{flex:1 1 260px;max-width:360px;display:flex;flex-direction:column;gap:8px}
-.race{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;text-align:left;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
-.race[aria-pressed="true"]{border:2px solid var(--on);padding:9px 13px}
-.race .t{font-weight:700;font-size:19px;min-width:52px}
-.race .n{display:flex;flex-direction:column;min-width:0}
-.race .n span:first-child{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.race .n span:last-child{font-size:13px;color:var(--mute)}
-.card{flex:999 1 520px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.card .head{padding:18px 18px 12px;display:flex;flex-direction:column;gap:10px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{padding:3px 10px;border-radius:6px;background:var(--soft);font-size:13px;font-weight:500}
-.call{margin:0 18px 14px;padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--soft)}
-.call.bet{background:var(--greenbg);border-color:var(--greenline)}
-.pill{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--grey);color:var(--greyink);font-weight:700;font-size:14px}
+.cols{display:flex;flex-direction:column;gap:12px}
+.list{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px;margin:0 -2px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.race{flex:0 0 auto;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:68px;min-height:56px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.race[aria-pressed="true"]{background:var(--on);color:var(--onink);border-color:var(--on)}
+.race .t{font-weight:700;font-size:18px;line-height:1}
+.race .n{display:none}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--grey);color:var(--greyink);font-weight:700;font-size:13.5px}
 .pill.bet{background:var(--green);color:#fff}
-.scroll{overflow-x:auto;padding:0 18px 12px}
-table{border-collapse:separate;border-spacing:0;width:100%;min-width:640px;font-size:14px;font-variant-numeric:tabular-nums}
-th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.race .pill{padding:1px 8px;font-size:12px}
+.race .blank{height:19px}
+.card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.card .head{padding:14px 14px 10px;display:flex;flex-direction:column;gap:8px}
+.nav{display:flex;gap:8px;padding:10px 14px 0}
+.navb{flex:1 1 0;min-height:44px;border-radius:10px;border:1px solid var(--btnline);background:var(--btn);font-weight:600}
+.navb[disabled]{opacity:.4;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:3px 10px;border-radius:6px;background:var(--soft);font-size:13.5px;font-weight:500}
+.call{margin:0 14px 12px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--soft)}
+.call.bet{background:var(--greenbg);border-color:var(--greenline)}
+.call .big{font-weight:700;font-size:18px;line-height:1.3;margin-top:6px}
+.call .mute{margin-top:4px;font-size:14px}
+/* wide table: tablets and landscape phones */
+.scroll{overflow-x:auto;padding:0 14px 10px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
 th{background:var(--soft);font-weight:600;color:var(--greyink)}
 th:first-child{border-top-left-radius:8px}th:last-child{border-top-right-radius:8px}
 td.r,th.r{text-align:right}
+td.nw,th.nw{white-space:nowrap}
+td.frm{overflow-wrap:anywhere;min-width:64px}
 tbody th{background:transparent;font-weight:600;color:var(--ink)}
 tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
-.foot{padding:4px 18px 18px;color:var(--mute);font-size:13.5px}
+.runners{display:none}
+/* phone portrait: each runner is a card, no sideways scrolling */
+@media (max-width:719px){
+  .wide{display:none}
+  .runners{display:flex;flex-direction:column;gap:8px;padding:0 14px 6px}
+  .runner{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:var(--card)}
+  .rh{display:flex;align-items:baseline;gap:10px}
+  .rno{flex:0 0 auto;min-width:28px;text-align:center;padding:2px 6px;border-radius:6px;background:var(--soft);font-weight:700;font-size:14px}
+  .rname{flex:1 1 auto;font-weight:700;font-size:17px;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+  .rwt{flex:0 0 auto;font-weight:600;font-size:14px;color:var(--greyink)}
+  .rp{font-size:14.5px;color:var(--mute);line-height:1.35}
+  .rs{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
+  .rs span b{font-weight:600;color:var(--mute);margin-right:4px}
+  .rform{font-size:14px;overflow-wrap:anywhere}
+  .rform b{font-weight:600;color:var(--mute);margin-right:4px}
+}
+.foot{padding:4px 14px 16px;color:var(--mute);font-size:13.5px}
 .stats{display:flex;flex-wrap:wrap;gap:10px}
-.stat{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:2px}
-.stat b{font-size:26px;line-height:1.15}
+.stat{flex:1 1 140px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.stat b{font-size:24px;line-height:1.15}
 .stat span{font-size:13px;color:var(--mute)}
 .good{color:var(--good)}.bad{color:var(--bad)}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
 [hidden]{display:none!important}
+/* history table scrolls inside its own box if the phone is narrow */
+#historyBody .scroll{padding:0}
+#historyBody table{min-width:520px}
+/* big screens: races listed down the side */
+@media (min-width:1100px){
+  .cols{flex-direction:row;align-items:flex-start;gap:16px}
+  .list{flex:0 0 270px;min-width:0;width:270px;flex-direction:column;overflow:visible;padding:0;margin:0}
+  .race{flex-direction:row;justify-content:flex-start;align-items:center;gap:12px;min-height:60px;min-width:0;padding:10px 14px;width:100%;text-align:left;overflow:hidden}
+  .race .t{font-size:19px;min-width:52px}
+  .race .n{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+  .race .n span:first-child{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .race .n span:last-child{font-size:13px;color:var(--mute)}
+  .race[aria-pressed="true"] .n span:last-child{color:var(--onink);opacity:.8}
+  .race .blank{display:none}
+  .card{flex:1 1 auto}
+  .tab{flex:0 0 auto;padding:0 22px}
+  table{font-size:14px}
+}
+/* phone on its side: save height */
+@media (max-height:500px){
+  .wrap{padding-top:8px;gap:10px}
+  h1{font-size:22px}
+  header p.mute:not(#updated){display:none}
+  .tab{min-height:40px}
+  .meet{min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -81,7 +137,7 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
   </header>
 
   <div class="note" id="stale" hidden role="alert"></div>
-  <div class="note"><strong>Paper-trading only.</strong> Calls come from simple market rules while the real model is still being built. Do not bet money on anything shown here. A call locks 90 minutes before the off and is then recorded in History, win or lose.</div>
+  <details class="note"><summary>Paper-trading only. Do not bet real money on this.</summary><p>Calls come from simple market rules while the real model is still being built. A call locks 90 minutes before the off and is then recorded in History, win or lose.</p></details>
 
   <div class="bar" role="group" aria-label="Choose a view">
     <button class="tab" type="button" id="tabToday" aria-pressed="true">Today's races</button>
@@ -91,7 +147,7 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
   <section id="today" aria-label="Today's races">
     <div style="display:flex;flex-direction:column;gap:10px">
       <h2>Race meetings</h2>
-      <div class="bar" id="meetings"></div>
+      <div class="strip" id="meetings"></div>
       <div class="cols">
         <div class="list" id="raceList" aria-label="Races"></div>
         <div class="card" id="raceCard" aria-live="polite"></div>
@@ -164,23 +220,52 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
     });
   }
 
+  function pickRace(i, scrollCard) {
+    state.race = i;
+    renderRaceList();
+    renderCard();
+    var sel = document.querySelector("#raceList .race[aria-pressed=true]");
+    if (sel && sel.scrollIntoView) { sel.scrollIntoView({ block: "nearest", inline: "center" }); }
+    if (scrollCard) { $("raceList").scrollIntoView({ block: "start" }); }
+  }
+
   function renderRaceList() {
     var box = $("raceList");
     clear(box);
     var m = state.data.meetings[state.meet];
     if (!m) { return; }
     m.races.forEach(function (r, i) {
-      var tag = r.call && r.call.type === "bet" ? (r.call.status === "locked" ? "Bet" : "Bet?") : "";
+      var c = r.call;
+      var tag = c && c.type === "bet" ? (c.status === "locked" ? "Bet" : "Bet?") : "";
       box.append(el("button", {
         class: "race", type: "button", "aria-pressed": String(i === state.race),
-        onclick: function () { state.race = i; renderRaceList(); renderCard(); }
+        "aria-label": r.time + (tag ? ", " + (tag === "Bet" ? "bet" : "possible bet") : ""),
+        onclick: function () { pickRace(i, false); }
       },
       el("span", { class: "t", text: r.time }),
       el("span", { class: "n" },
         el("span", { text: r.name || "Race" }),
         el("span", { text: [r.distance, r.going, r.runners.length + " runners"].filter(Boolean).join(" \u00B7 ") })),
-      tag ? el("span", { class: "pill bet", text: tag }) : null));
+      tag ? el("span", { class: "pill bet", text: tag }) : el("span", { class: "blank" })));
     });
+  }
+
+  function stat(label, value) {
+    if (!value) { return null; }
+    return el("span", null, el("b", { text: label }), value);
+  }
+
+  function runnerCard(x) {
+    return el("div", { class: "runner" },
+      el("div", { class: "rh" },
+        el("span", { class: "rno", text: x.number || "\u2013" }),
+        el("span", { class: "rname", text: x.horse }),
+        el("span", { class: "rwt", text: x.weight })),
+      el("div", { class: "rp", text: [x.jockey, x.trainer].filter(Boolean).join(" \u00B7 ") }),
+      el("div", { class: "rs" },
+        stat("Draw", x.draw), stat("OR", x.rating), stat("Age", x.age),
+        stat("Off", x.days ? x.days + "d" : ""), stat("Gear", x.gear)),
+      x.form ? el("div", { class: "rform" }, el("b", { text: "Form" }), x.form) : null);
   }
 
   function renderCard() {
@@ -189,6 +274,12 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
     var m = state.data.meetings[state.meet];
     var r = m && m.races[state.race];
     if (!r) { return; }
+    var prev = m.races[state.race - 1], next = m.races[state.race + 1];
+    box.append(el("div", { class: "nav" },
+      el("button", { class: "navb", type: "button", disabled: !prev, onclick: function () { pickRace(state.race - 1, true); },
+        text: prev ? "\u2039 " + prev.time : "\u2039" }),
+      el("button", { class: "navb", type: "button", disabled: !next, onclick: function () { pickRace(state.race + 1, true); },
+        text: next ? next.time + " \u203A" : "\u203A" })));
     var chips = [r.type, r.distance, r.going ? "Going: " + r.going : "", r.class, r.field ? r.field + " runners" : "", r.prize, r.ageBand]
       .filter(Boolean).map(function (t) { return el("span", { class: "chip", text: t }); });
     box.append(el("div", { class: "head" },
@@ -196,48 +287,49 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
       el("div", { class: "chips" }, chips)));
 
     var c = r.call;
-    var stat = c ? (c.status === "locked" ? "Locked 90 minutes before the off" : "Provisional: may change until 90 minutes before the off") : "";
+    var stat1 = c ? (c.status === "locked" ? "Locked 90 minutes before the off" : "Provisional: may change until 90 minutes before the off") : "";
     var done = c && c.settled !== undefined ? (c.settled === 1 ? "Won" : (c.settled === "NR" ? "Non-runner, void" : (c.settled === "Placed" ? "Placed" : "Lost"))) : "";
     if (c && c.type === "bet") {
       box.append(el("div", { class: "call bet", role: "status" },
         el("span", { class: "pill bet", text: "BET" }),
-        el("p", { text: " " + c.bet + ": " + c.horse + (c.odds ? " at " + c.odds : ""), style: "display:inline;font-weight:700;font-size:18px" }),
+        el("p", { class: "big", text: c.bet + ": " + c.horse + (c.odds ? " at " + c.odds : "") }),
         el("p", { class: "mute", text: c.reason || "" }),
-        el("p", { class: "mute", text: stat + (done ? ". Result: " + done : "") })));
+        el("p", { class: "mute", text: stat1 + (done ? ". Result: " + done : "") })));
     } else if (c && c.type === "nobet") {
       box.append(el("div", { class: "call", role: "status" },
         el("span", { class: "pill", text: "NO BET" }),
         el("p", { class: "mute", text: c.reason || "" }),
-        el("p", { class: "mute", text: stat })));
+        el("p", { class: "mute", text: stat1 })));
     } else {
       box.append(el("div", { class: "call", role: "status" },
         el("span", { class: "pill", text: "NO CALL YET" }),
-        el("p", { class: "mute", style: "margin-top:6px", text: "Betfair prices for this race have not been picked up yet. The page refreshes about once an hour." })));
+        el("p", { class: "mute", text: "Betfair prices for this race have not been picked up yet. The page refreshes about once an hour." })));
     }
     if (r.result && r.result.winner) {
-      box.append(el("p", { class: "foot", style: "margin:0 18px 12px", text: "Winner: " + r.result.winner }));
+      box.append(el("p", { class: "foot", style: "padding-top:0;padding-bottom:10px", text: "Winner: " + r.result.winner }));
     }
 
-    var cols = [["No.", ""], ["Horse", ""], ["Jockey", ""], ["Trainer", ""], ["Draw", "r"], ["Weight", "r"], ["OR", "r"], ["Age", "r"], ["Days off", "r"], ["Gear", ""], ["Form", ""]];
+    var cols = [["No.", "nw"], ["Horse", "nw"], ["Jockey", ""], ["Trainer", ""], ["Draw", "r nw"], ["Weight", "r nw"], ["OR", "r nw"], ["Age", "r nw"], ["Days off", "r nw"], ["Gear", "nw"], ["Form", ""]];
     var head = el("tr");
-    cols.forEach(function (c) { head.append(el("th", { scope: "col", class: c[1], text: c[0] })); });
+    cols.forEach(function (k) { head.append(el("th", { scope: "col", class: k[1], text: k[0] })); });
     var body = el("tbody");
     r.runners.forEach(function (x) {
       body.append(el("tr", null,
-        el("td", { text: x.number }),
-        el("th", { scope: "row", text: x.horse }),
+        el("td", { class: "nw", text: x.number }),
+        el("th", { scope: "row", class: "nw", text: x.horse }),
         el("td", { text: x.jockey }),
         el("td", { text: x.trainer }),
-        el("td", { class: "r", text: x.draw }),
-        el("td", { class: "r", text: x.weight }),
-        el("td", { class: "r", text: x.rating || "\u2013" }),
-        el("td", { class: "r", text: x.age }),
-        el("td", { class: "r", text: x.days || "\u2013" }),
-        el("td", { text: x.gear }),
-        el("td", { text: x.form })));
+        el("td", { class: "r nw", text: x.draw }),
+        el("td", { class: "r nw", text: x.weight }),
+        el("td", { class: "r nw", text: x.rating || "\u2013" }),
+        el("td", { class: "r nw", text: x.age }),
+        el("td", { class: "r nw", text: x.days || "\u2013" }),
+        el("td", { class: "nw", text: x.gear }),
+        el("td", { class: "frm", text: x.form })));
     });
-    box.append(el("div", { class: "scroll" }, el("table", null, el("thead", null, head), body)));
-    box.append(el("p", { class: "foot", text: "Weight is stones-pounds. OR is the official rating. Days off is days since the last run. Form reads left to right, oldest to latest." }));
+    box.append(el("div", { class: "scroll wide" }, el("table", null, el("thead", null, head), body)));
+    box.append(el("div", { class: "runners" }, r.runners.map(runnerCard)));
+    box.append(el("p", { class: "foot", text: "Weight is stones-pounds. OR is the official rating. Off is days since the last run. Form reads left to right, oldest to latest." }));
   }
 
   function renderToday() { renderMeetings(); if (state.data.meetings.length) { renderRaceList(); renderCard(); } else { clear($("raceList")); clear($("raceCard")); } }
@@ -293,6 +385,14 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
       s.hidden = false;
       s.textContent = "These cards are " + Math.floor(hours) + " hours old. If so, the hourly update on the laptop has stopped (asleep or offline).";
     }
+    var now = new Date(), hhmm = ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2);
+    var best = null;
+    d.meetings.forEach(function (m, mi) {
+      m.races.forEach(function (r, ri) {
+        if (r.time >= hhmm && (best === null || r.time < best.t)) { best = { t: r.time, m: mi, r: ri }; }
+      });
+    });
+    if (best) { state.meet = best.m; state.race = best.r; }
     renderToday();
   }).catch(function () {
     $("raceCard").textContent = "Could not load today's cards. Try again in a minute.";
