@@ -3,188 +3,182 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Racing Model</title>
+<title>Conor's Racing Model</title>
 <style>
 :root{
-  --bg:#F4F5F1;--card:#fff;--ink:#16201B;--mute:#56615A;--line:#D9DED7;--soft:#EEF0EB;
-  --green:#1F6B4A;--greenbg:#E8F3EC;--greenline:#9CC5AE;--grey:#E3E7E0;--greyink:#3B463F;
-  --warnbg:#FFF3D6;--warnline:#E3C879;--warnink:#5A4300;--good:#17603F;--bad:#A32D2D;--btn:#fff;--btnline:#B9C1B8;--on:#16201B;--onink:#fff;
+  --bg:#F5F6F4;--surface:#FFFFFF;--ink:#101513;--mute:#5A645E;--rule:#DFE4E0;--soft:#EEF1EE;
+  --accent:#0F5C3A;--accent-ink:#FFFFFF;--accent-soft:#E7F2EC;--good:#0F5C3A;--bad:#B3261E;--amber:#C98A00;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+  --r-box:12px;--r-ctl:10px;--r-tag:6px;
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --bg:#121712;--card:#1B221C;--ink:#E8ECE7;--mute:#A3AEA6;--line:#34403A;--soft:#252E27;
-    --green:#4CAF82;--greenbg:#18291F;--greenline:#2F5A44;--grey:#2A332D;--greyink:#C9D1CB;
-    --warnbg:#2E2610;--warnline:#6B5A22;--warnink:#F0DCA0;--good:#6FD3A0;--bad:#F08A8A;--btn:#1B221C;--btnline:#4A574F;--on:#E8ECE7;--onink:#121712;
+    --bg:#0D100E;--surface:#151A17;--ink:#E9EEEA;--mute:#9AA59E;--rule:#2A322D;--soft:#1D2420;
+    --accent:#4DB383;--accent-ink:#06120C;--accent-soft:#14261D;--good:#5CC795;--bad:#F2938C;--amber:#D9A441;
   }
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-.wrap{max-width:1200px;margin:0 auto;padding:16px max(14px,env(safe-area-inset-right)) 48px max(14px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px}
-h1{margin:0;font-size:28px;line-height:1.1;letter-spacing:-.01em}
-h2{margin:0;font-size:18px}
-h3{margin:0;font-size:17px;line-height:1.25}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:820px;margin:0 auto;padding:var(--s5) max(var(--s4),env(safe-area-inset-right)) var(--s6) max(var(--s4),env(safe-area-inset-left));display:flex;flex-direction:column;gap:var(--s5)}
+h1{margin:0;font-size:27px;line-height:1.15;font-weight:700;letter-spacing:-.015em}
+h2{margin:0;font-size:18px;line-height:1.3;font-weight:700;letter-spacing:-.005em}
+h3{margin:0;font-size:16px;line-height:1.35;font-weight:700}
 p{margin:0}
 .mute{color:var(--mute)}
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:4px 12px}
-#updated{font-size:13.5px}
-.note{background:var(--warnbg);border:1px solid var(--warnline);color:var(--warnink);border-radius:10px;padding:10px 14px;font-size:14px}
-details.note summary{cursor:pointer;font-weight:600;list-style-position:inside;min-height:24px}
-details.note p{margin-top:8px}
-.bar{display:flex;flex-wrap:wrap;gap:8px}
-button{font:inherit;cursor:pointer;color:var(--ink);-webkit-tap-highlight-color:transparent}
-button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
-.tab{min-height:46px;flex:1 1 0;padding:0 16px;border-radius:999px;border:1px solid var(--btnline);background:var(--btn);font-weight:600}
-.tab[aria-pressed="true"]{background:var(--on);color:var(--onink);border-color:var(--on)}
-/* meetings and races: one swipeable row each on phones and tablets */
-.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px;margin:0 -2px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-.strip>*{flex:0 0 auto;scroll-snap-align:start}
-.meet{min-height:50px;padding:8px 14px;border-radius:12px;border:1px solid var(--btnline);background:var(--btn);text-align:left;display:flex;flex-direction:column;gap:2px}
-.meet[aria-pressed="true"]{background:var(--on);color:var(--onink);border-color:var(--on)}
-.meet small{font-size:13px;color:var(--mute);white-space:nowrap}
-.meet[aria-pressed="true"] small{color:var(--onink);opacity:.8}
-.cols{display:flex;flex-direction:column;gap:12px}
-.list{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px;margin:0 -2px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-.race{flex:0 0 auto;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:68px;min-height:56px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
-.race[aria-pressed="true"]{background:var(--on);color:var(--onink);border-color:var(--on)}
-.race .t{font-weight:700;font-size:18px;line-height:1}
-.race .n{display:none}
-.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--grey);color:var(--greyink);font-weight:700;font-size:13.5px}
-.pill.bet{background:var(--green);color:#fff}
-.race .pill{padding:1px 8px;font-size:12px}
-.race .blank{height:19px}
-.card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.card .head{padding:14px 14px 10px;display:flex;flex-direction:column;gap:8px}
-.nav{display:flex;gap:8px;padding:10px 14px 0}
-.navb{flex:1 1 0;min-height:44px;border-radius:10px;border:1px solid var(--btnline);background:var(--btn);font-weight:600}
-.navb[disabled]{opacity:.4;cursor:default}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{padding:3px 10px;border-radius:6px;background:var(--soft);font-size:13.5px;font-weight:500}
-.call{margin:0 14px 12px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--soft)}
-.call.bet{background:var(--greenbg);border-color:var(--greenline)}
-.call .big{font-weight:700;font-size:18px;line-height:1.3;margin-top:6px}
-.call .mute{margin-top:4px;font-size:14px}
-/* wide table: tablets and landscape phones */
-.scroll{overflow-x:auto;padding:0 14px 10px}
-table{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
-th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
-th{background:var(--soft);font-weight:600;color:var(--greyink)}
-th:first-child{border-top-left-radius:8px}th:last-child{border-top-right-radius:8px}
-td.r,th.r{text-align:right}
-td.nw,th.nw{white-space:nowrap}
-tbody th[scope=row]{white-space:normal;min-width:120px}
-td.frm{overflow-wrap:anywhere;min-width:64px}
-tbody th{background:transparent;font-weight:600;color:var(--ink)}
-tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
-.runners{display:none}
-.hcards{display:none}
-.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
-.pick{text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--greenline);background:var(--greenbg);display:flex;flex-direction:column;gap:4px;min-height:44px}
-.pick .who{font-weight:700;font-size:18px;line-height:1.25}
-.pick .where{font-size:14px;color:var(--mute)}
-.pick .res{font-size:14px;font-weight:600}
-.hw{margin:0 14px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-.hw h4{margin:0 0 6px;font-size:15px}
-.hw ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:14.5px;line-height:1.4}
-.hw .mute{font-size:14px}
-.sub{font-weight:400;font-size:12.5px;color:var(--mute);margin-top:2px;line-height:1.3}
-.rlast{font-size:13.5px;color:var(--mute);line-height:1.35}
-/* phone portrait: each runner is a card, no sideways scrolling */
-@media (max-width:719px){
-  .wide{display:none}
-  .hcards{display:flex;flex-direction:column;gap:8px}
-  .hc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);display:flex;flex-direction:column;gap:5px}
-  .hc .top{display:flex;align-items:baseline;gap:8px}
-  .hc .nm{flex:1 1 auto;font-weight:700;font-size:17px;line-height:1.25;min-width:0;overflow-wrap:anywhere}
-  .hc .pl{flex:0 0 auto;font-weight:700;font-size:18px}
-  .hc .sub2{font-size:14px;color:var(--mute)}
-  .hc .meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
-  .hc .meta b{font-weight:600;color:var(--mute);margin-right:4px}
-  #historyBody .stats{gap:8px}
-  #historyBody .stat{flex:1 1 0;min-width:0;padding:10px 12px}
-  #historyBody .stat b{font-size:21px}
-  .runners{display:flex;flex-direction:column;gap:8px;padding:0 14px 6px}
-  .runner{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:var(--card)}
-  .rh{display:flex;align-items:baseline;gap:10px}
-  .rno{flex:0 0 auto;min-width:28px;text-align:center;padding:2px 6px;border-radius:6px;background:var(--soft);font-weight:700;font-size:14px}
-  .rname{flex:1 1 auto;font-weight:700;font-size:17px;line-height:1.25;min-width:0;overflow-wrap:anywhere}
-  .rwt{flex:0 0 auto;font-weight:600;font-size:14px;color:var(--greyink)}
-  .rp{font-size:14.5px;color:var(--mute);line-height:1.35}
-  .rs{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
-  .rs span b{font-weight:600;color:var(--mute);margin-right:4px}
-  .rform{font-size:14px;overflow-wrap:anywhere}
-  .rform b{font-weight:600;color:var(--mute);margin-right:4px}
-}
-.foot{padding:4px 14px 16px;color:var(--mute);font-size:13.5px}
-.stats{display:flex;flex-wrap:wrap;gap:10px}
-.stat{flex:1 1 140px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
-.stat b{font-size:24px;line-height:1.15}
-.stat span{font-size:13px;color:var(--mute)}
-.good{color:var(--good)}.bad{color:var(--bad)}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:var(--r-tag)}
+button:active{opacity:.7}
 [hidden]{display:none!important}
-/* history table scrolls inside its own box if the phone is narrow */
-#historyBody .scroll{padding:0}
-#historyBody table{min-width:520px}
-/* big screens: races listed down the side */
-@media (min-width:1100px){
-  .cols{flex-direction:row;align-items:flex-start;gap:16px}
-  .list{flex:0 0 270px;min-width:0;width:270px;flex-direction:column;overflow:visible;padding:0;margin:0}
-  .race{flex-direction:row;justify-content:flex-start;align-items:center;gap:12px;min-height:60px;min-width:0;padding:10px 14px;width:100%;text-align:left;overflow:hidden}
-  .race .t{font-size:19px;min-width:52px}
-  .race .n{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
-  .race .n span:first-child{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .race .n span:last-child{font-size:13px;color:var(--mute)}
-  .race[aria-pressed="true"] .n span:last-child{color:var(--onink);opacity:.8}
-  .race .blank{display:none}
-  .card{flex:1 1 auto}
-  .tab{flex:0 0 auto;padding:0 22px}
-  table{font-size:14px}
+
+/* header */
+header{display:flex;flex-direction:column;gap:var(--s1)}
+#updated{font-size:14px;color:var(--mute)}
+
+/* notes */
+.note{border-left:3px solid var(--amber);padding:var(--s1) 0 var(--s1) var(--s3);font-size:14px;color:var(--mute)}
+.note summary{cursor:pointer;min-height:24px;color:var(--ink);font-weight:600}
+.note p{margin-top:var(--s2)}
+.warn{border:1px solid var(--amber);border-radius:var(--r-ctl);padding:var(--s3) var(--s4);font-size:14.5px}
+
+/* main tabs */
+.tabs{display:flex;border-bottom:1px solid var(--rule)}
+.tab{flex:1 1 0;min-height:48px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+
+/* sections */
+.section{display:flex;flex-direction:column;gap:var(--s3)}
+.stack{display:flex;flex-direction:column;gap:var(--s5)}
+
+/* meeting and race selectors: swipeable rows */
+.strip{display:flex;gap:var(--s2);overflow-x:auto;scroll-snap-type:x proximity;margin:0 calc(var(--s4) * -1);padding:2px var(--s4);-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip>*{flex:0 0 auto;scroll-snap-align:start}
+.meet{min-height:52px;padding:var(--s2) var(--s4);border-radius:var(--r-ctl);border:1px solid var(--rule);background:var(--surface);text-align:left;display:flex;flex-direction:column;gap:1px}
+.meet strong{font-weight:600;font-size:15.5px;line-height:1.3}
+.meet small{font-size:13px;color:var(--mute);white-space:nowrap}
+.meet[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.meet[aria-pressed="true"] small{color:var(--surface);opacity:.75}
+.race{min-width:64px;min-height:52px;padding:var(--s2) var(--s3);border-radius:var(--r-ctl);border:1px solid var(--rule);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.race .t{font-weight:700;font-size:17px;line-height:1.2}
+.race .m{font-size:12px;line-height:1.2;font-weight:600;color:var(--accent);min-height:14px}
+.race[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.race[aria-pressed="true"] .m{color:var(--surface);opacity:.85}
+
+/* picks */
+.picks{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-box);overflow:hidden}
+.pick{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:var(--s4);min-height:56px}
+.pick+.pick{border-top:1px solid var(--rule)}
+.pick .row{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3)}
+.pick .who{font-weight:700;font-size:18px;line-height:1.3}
+.pick .res{font-weight:600;font-size:14.5px;white-space:nowrap}
+.pick .where{font-size:14.5px;color:var(--mute)}
+.tag{display:inline-block;padding:1px var(--s2);border-radius:var(--r-tag);background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:13px;line-height:1.5;vertical-align:middle}
+.tag.plain{background:var(--soft);color:var(--ink)}
+.foot{font-size:13.5px;color:var(--mute);line-height:1.5}
+
+/* race card */
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-box);overflow:hidden}
+.nav{display:flex;justify-content:space-between;border-bottom:1px solid var(--rule)}
+.navb{min-height:48px;padding:0 var(--s4);font-weight:600;color:var(--accent)}
+.navb[disabled]{color:var(--mute);opacity:.45;cursor:default}
+.head{padding:var(--s4);display:flex;flex-direction:column;gap:var(--s2)}
+.head .when{font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.head .rname{font-size:15.5px;color:var(--mute);line-height:1.4}
+.facts{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4);font-size:14.5px;margin-top:var(--s1)}
+.call{margin:0 var(--s4) var(--s4);padding:var(--s3) var(--s4);border-radius:var(--r-ctl);background:var(--soft);display:flex;flex-direction:column;gap:var(--s2)}
+.call.bet{background:var(--accent-soft);border-left:4px solid var(--accent)}
+.call .big{font-weight:700;font-size:20px;line-height:1.3}
+.call .small{font-size:14.5px;color:var(--mute);line-height:1.45}
+.call .top{display:flex;align-items:center;gap:var(--s2)}
+.sect{padding:var(--s4);border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:var(--s3)}
+.sect ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:var(--s3);font-size:15px;line-height:1.5}
+
+/* runners on a phone: a clean list with rules between */
+.runners{display:flex;flex-direction:column}
+.runner{padding:var(--s4);border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:var(--s3)}
+.runner:first-child{border-top:0}
+.rh{display:flex;align-items:baseline;gap:var(--s3)}
+.rno{flex:0 0 28px;color:var(--mute);font-weight:600;font-size:15px}
+.rname{flex:1 1 auto;min-width:0;font-weight:700;font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+.rwt{flex:0 0 auto;font-size:15px;color:var(--mute)}
+.people{display:grid;grid-template-columns:62px 1fr;gap:var(--s1) var(--s3);font-size:15px;line-height:1.4;margin:0}
+.people dt{color:var(--mute);font-size:13.5px;padding-top:1px}
+.people dd{margin:0;overflow-wrap:anywhere}
+.cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s3)}
+.hc .cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3) var(--s4)}
+.cols div{display:flex;flex-direction:column;gap:1px}
+.cols small{font-size:12.5px;color:var(--mute);line-height:1.3}
+.cols span{font-size:16px;font-weight:600;line-height:1.3}
+.lastrun{font-size:14.5px;color:var(--mute);line-height:1.5}
+.formline{font-size:14.5px}
+.formline small{color:var(--mute);font-size:13.5px;margin-right:var(--s2)}
+
+/* wide table */
+.wide{display:none;padding:0 var(--s4) var(--s3)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:var(--s3) var(--s2);text-align:left;vertical-align:top;border-top:1px solid var(--rule)}
+thead th{border-top:0;border-bottom:1px solid var(--rule);color:var(--mute);font-weight:600;font-size:13px}
+td.r,th.r{text-align:right}
+.nw{white-space:nowrap}
+tbody th{font-weight:700;white-space:normal;min-width:120px}
+.sub{font-weight:400;font-size:12.5px;color:var(--mute);margin-top:2px;line-height:1.35}
+@media (min-width:720px){
+  .runners{display:none}
+  .wide{display:block}
+  .hcards{display:none}
+  .htable{display:block}
 }
-/* phone on its side: save height */
-@media (max-height:500px){
-  .wrap{padding-top:8px;gap:10px}
-  h1{font-size:22px}
-  header p.mute:not(#updated){display:none}
-  .tab{min-height:40px}
-  .meet{min-height:44px}
-}
+
+/* history */
+.seg{display:flex;gap:var(--s1);background:var(--soft);padding:var(--s1);border-radius:var(--r-ctl)}
+.seg button{flex:1 1 0;min-height:42px;border-radius:8px;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink)}
+.figures{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-box)}
+.figures div{padding:var(--s3);display:flex;flex-direction:column;gap:2px;min-width:0}
+.figures div+div{border-left:1px solid var(--rule)}
+.figures small{font-size:13px;color:var(--mute);line-height:1.3}
+.figures b{font-size:20px;line-height:1.25;font-weight:700;white-space:nowrap}
+.figures span{font-size:13px;color:var(--mute);line-height:1.3}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.hlist{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-box);overflow:hidden}
+.hcards{display:flex;flex-direction:column}
+.hc{padding:var(--s4);border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:var(--s2)}
+.hc:first-child{border-top:0}
+.hc .top{display:flex;align-items:baseline;gap:var(--s3)}
+.hc .nm{flex:1 1 auto;min-width:0;font-weight:700;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+.hc .pl{flex:0 0 auto;font-weight:700;font-size:18px}
+.hc .when2{font-size:14.5px;color:var(--mute)}
+.htable{display:none;padding:0 var(--s4) var(--s3)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div>
-      <h1>Racing Model</h1>
-      <p class="mute">British racing: the day's cards, the model's calls, and its record</p>
-    </div>
-    <p class="mute" id="updated" aria-live="polite"></p>
+    <h1>Conor's Racing Model</h1>
+    <p id="updated" aria-live="polite"></p>
   </header>
 
-  <div class="note" id="stale" hidden role="alert"></div>
-  <details class="note"><summary>Paper-trading only. Do not bet real money on this.</summary><p>Calls come from simple market rules while the real model is still being built. A call locks 90 minutes before the off and is then recorded in History, win or lose.</p></details>
+  <div class="warn" id="stale" hidden role="alert"></div>
+  <details class="note"><summary>Paper trading only. Not betting advice.</summary><p>Calls come from simple market rules while the real model is built. Each call locks 90 minutes before the off and is recorded in History, win or lose.</p></details>
 
-  <div class="bar" role="group" aria-label="Choose a view">
+  <div class="tabs" role="group" aria-label="Choose a view">
     <button class="tab" type="button" id="tabToday" aria-pressed="true">Today's races</button>
     <button class="tab" type="button" id="tabHistory" aria-pressed="false">History</button>
   </div>
 
-  <section id="today" aria-label="Today's races">
-    <div style="display:flex;flex-direction:column;gap:10px">
-      <div id="picks"></div>
-      <h2>Race meetings</h2>
-      <div class="strip" id="meetings"></div>
-      <div class="cols">
-        <div class="list" id="raceList" aria-label="Races"></div>
-        <div class="card" id="raceCard" aria-live="polite"></div>
-      </div>
+  <section id="today" class="stack" aria-label="Today's races">
+    <div id="picks"></div>
+    <div class="section">
+      <div class="strip" id="meetings" aria-label="Meetings"></div>
+      <div class="strip" id="raceList" aria-label="Races"></div>
     </div>
+    <div class="card" id="raceCard" aria-live="polite"></div>
   </section>
 
-  <section id="history" hidden aria-label="History">
-    <div style="display:flex;flex-direction:column;gap:14px">
-      <h2>Model history</h2>
-      <div id="historyBody"></div>
-    </div>
+  <section id="history" hidden class="stack" aria-label="History">
+    <div class="seg" id="histTabs" role="group" aria-label="Choose a record"></div>
+    <div class="stack" id="historyBody" style="gap:var(--s4)"></div>
   </section>
 </div>
 
@@ -229,13 +223,21 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
     var t = Number.isInteger(a) ? String(a) : a.toFixed(2);
     return r > 0 ? "+\u00A3" + t : (r < 0 ? "\u2212\u00A3" + t : "\u00A30");
   }
-
+  function outcome(v) {
+    return v === 1 ? "Won" : v === "NR" ? "Non-runner, void" : v === "Placed" ? "Placed" : "Lost";
+  }
+  function tagFor(role) { return role === "NAP" ? "NAP" : role === "Next Best" ? "NB" : ""; }
+  function shortDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    if (!m) { return iso || ""; }
+    var mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][parseInt(m[2], 10) - 1];
+    return parseInt(m[3], 10) + " " + mon;
+  }
   function pickFor(course, time) {
     var ps = (state.data && state.data.picks) || [];
     for (var i = 0; i < ps.length; i++) { if (ps[i].course === course && ps[i].time === time) { return ps[i]; } }
     return null;
   }
-
   function goToRace(course, time) {
     var ms = state.data.meetings;
     for (var i = 0; i < ms.length; i++) {
@@ -246,28 +248,29 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
     }
   }
 
-  function outcome(v) {
-    return v === 1 ? "Won" : v === "NR" ? "Non-runner, void" : v === "Placed" ? "Placed" : "Lost";
-  }
+  /* ---------- today ---------- */
 
   function renderPicks() {
     var box = $("picks");
     clear(box);
     var ps = (state.data && state.data.picks) || [];
     if (!ps.length) {
-      box.append(el("p", { class: "mute", text: "The day's NAP and Next Best are chosen at 10:00 from the likeliest winners on the card." }));
+      box.append(el("p", { class: "foot", text: "The NAP and Next Best are chosen at 10:00 from the likeliest winners on the card." }));
       return;
     }
-    box.append(el("h2", { text: "Today's NAP and Next Best", style: "margin-bottom:8px" }));
-    box.append(el("div", { class: "picks" }, ps.map(function (p) {
+    var wrap = el("div", { class: "section" });
+    wrap.append(el("h2", { text: "NAP and Next Best" }));
+    wrap.append(el("div", { class: "picks" }, ps.map(function (p) {
+      var done = p.settled !== null && p.settled !== undefined;
       return el("button", { class: "pick", type: "button", onclick: function () { goToRace(p.course, p.time); } },
-        el("span", { class: "pill bet", text: p.role, style: "align-self:flex-start" }),
-        el("span", { class: "who", text: p.horse + " at " + p.odds }),
+        el("span", { class: "row" },
+          el("span", { class: "who" }, el("span", { class: "tag", text: p.role === "NAP" ? "NAP" : "Next Best", style: "margin-right:8px" }), p.horse + " at " + p.odds),
+          done ? el("span", { class: "res " + (p.settled === 1 ? "good" : "bad"), text: outcome(p.settled) }) : null),
         el("span", { class: "where", text: p.time + " " + p.course }),
-        el("span", { class: "where", text: p.reason || "" }),
-        p.settled !== null && p.settled !== undefined ? el("span", { class: "res", text: "Result: " + outcome(p.settled) }) : null);
+        el("span", { class: "where", text: p.reason || "" }));
     })));
-    box.append(el("p", { class: "foot", style: "padding:6px 0 0", text: "Chosen once, at 10:00, and never changed. Win bets, \u00A310 each, tracked separately in History." }));
+    wrap.append(el("p", { class: "foot", text: "Chosen once at 10:00 and never changed. \u00A310 win bets, tracked in History." }));
+    box.append(wrap);
   }
 
   function renderMeetings() {
@@ -302,37 +305,33 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
     m.races.forEach(function (r, i) {
       var c = r.call;
       var pk = pickFor(m.course, r.time);
-      var tag = pk ? (pk.role === "NAP" ? "NAP" : "2nd pick") : (c && c.type === "bet" ? (c.status === "locked" ? "Bet" : "Bet?") : "");
+      var mark = pk ? (pk.role === "NAP" ? "NAP" : "NB") : (c && c.type === "bet" ? (c.status === "locked" ? "Bet" : "Bet?") : "");
       box.append(el("button", {
         class: "race", type: "button", "aria-pressed": String(i === state.race),
-        "aria-label": r.time + (tag ? ", " + (tag === "Bet" ? "bet" : "possible bet") : ""),
+        "aria-label": r.time + (mark ? ", " + mark : ""),
         onclick: function () { pickRace(i, false); }
-      },
-      el("span", { class: "t", text: r.time }),
-      el("span", { class: "n" },
-        el("span", { text: r.name || "Race" }),
-        el("span", { text: [r.distance, r.going, r.runners.length + " runners"].filter(Boolean).join(" \u00B7 ") })),
-      tag ? el("span", { class: "pill bet", text: tag }) : el("span", { class: "blank" })));
+      }, el("span", { class: "t", text: r.time }), el("span", { class: "m", text: mark })));
     });
   }
 
-  function stat(label, value) {
-    if (!value) { return null; }
-    return el("span", null, el("b", { text: label }), value);
+  function fact(label, value) {
+    return el("div", null, el("small", { text: label }), el("span", { text: value ? value : "\u2013" }));
   }
 
-  function runnerCard(x) {
+  function runnerRow(x) {
     return el("div", { class: "runner" },
       el("div", { class: "rh" },
-        el("span", { class: "rno", text: x.number || "\u2013" }),
+        el("span", { class: "rno", text: x.number || "" }),
         el("span", { class: "rname", text: x.horse }),
         el("span", { class: "rwt", text: x.weight })),
-      el("div", { class: "rp", text: [x.jockey, x.trainer].filter(Boolean).join(" \u00B7 ") }),
-      x.last ? el("div", { class: "rlast", text: x.last }) : null,
-      el("div", { class: "rs" },
-        stat("Draw", x.draw), stat("OR", x.rating), stat("Age", x.age),
-        stat("Off", x.days ? x.days + "d" : ""), stat("Gear", x.gear)),
-      x.form ? el("div", { class: "rform" }, el("b", { text: "Form" }), x.form) : null);
+      el("dl", { class: "people" },
+        el("dt", { text: "Jockey" }), el("dd", { text: x.jockey || "\u2013" }),
+        el("dt", { text: "Trainer" }), el("dd", { text: x.trainer || "\u2013" })),
+      el("div", { class: "cols" },
+        fact("Draw", x.draw), fact("Rating", x.rating), fact("Age", x.age),
+        fact("Days off", x.days), fact("Gear", x.gear)),
+      x.last ? el("p", { class: "lastrun", text: x.last }) : null,
+      x.form ? el("p", { class: "formline" }, el("small", { text: "Form" }), x.form) : null);
   }
 
   function renderCard() {
@@ -347,54 +346,58 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
         text: prev ? "\u2039 " + prev.time : "\u2039" }),
       el("button", { class: "navb", type: "button", disabled: !next, onclick: function () { pickRace(state.race + 1, true); },
         text: next ? next.time + " \u203A" : "\u203A" })));
-    var chips = [r.type, r.distance, r.going ? "Going: " + r.going : "", r.class, r.field ? r.field + " runners" : "", r.prize, r.ageBand]
-      .filter(Boolean).map(function (t) { return el("span", { class: "chip", text: t }); });
-    box.append(el("div", { class: "head" },
-      el("h3", { text: r.time + " " + m.course + (r.name ? " \u2013 " + r.name : "") }),
-      el("div", { class: "chips" }, chips)));
 
-    var pk2 = pickFor(m.course, r.time);
-    if (pk2) {
+    var facts = [r.type, r.distance, r.going ? "Going " + r.going : "", r.class, r.field ? r.field + " runners" : "", r.prize, r.ageBand].filter(Boolean);
+    box.append(el("div", { class: "head" },
+      el("h3", { class: "when", text: r.time + " " + m.course }),
+      r.name ? el("p", { class: "rname", text: r.name }) : null,
+      el("div", { class: "facts" }, facts.map(function (t) { return el("span", { text: t }); }))));
+
+    var pk = pickFor(m.course, r.time);
+    if (pk) {
+      var pdone = pk.settled !== null && pk.settled !== undefined;
       box.append(el("div", { class: "call bet", role: "status" },
-        el("span", { class: "pill bet", text: pk2.role }),
-        el("p", { class: "big", text: pk2.horse + " at " + pk2.odds }),
-        el("p", { class: "mute", text: pk2.reason || "" }),
-        pk2.settled !== null && pk2.settled !== undefined ? el("p", { class: "mute", text: "Result: " + outcome(pk2.settled) }) : null));
+        el("div", { class: "top" }, el("span", { class: "tag", text: pk.role === "NAP" ? "NAP" : "Next Best" }), pdone ? el("span", { class: "small", text: outcome(pk.settled) }) : null),
+        el("p", { class: "big", text: pk.horse + " at " + pk.odds }),
+        el("p", { class: "small", text: pk.reason || "" })));
     }
     var c = r.call;
-    var stat1 = c ? (c.status === "locked" ? "Locked 90 minutes before the off" : "Provisional: may change until 90 minutes before the off") : "";
-    var done = c && c.settled !== undefined ? (c.settled === 1 ? "Won" : (c.settled === "NR" ? "Non-runner, void" : (c.settled === "Placed" ? "Placed" : "Lost"))) : "";
+    var status = c ? (c.status === "locked" ? "Locked 90 minutes before the off." : "Provisional. May change until 90 minutes before the off.") : "";
+    var done = c && c.settled !== undefined ? outcome(c.settled) : "";
     if (c && c.type === "bet") {
       box.append(el("div", { class: "call bet", role: "status" },
-        el("span", { class: "pill bet", text: "BET" }),
+        el("div", { class: "top" }, el("span", { class: "tag", text: "Bet" }), done ? el("span", { class: "small", text: done }) : null),
         el("p", { class: "big", text: c.bet + ": " + c.horse + (c.odds ? " at " + c.odds : "") }),
-        el("p", { class: "mute", text: c.reason || "" }),
-        el("p", { class: "mute", text: stat1 + (done ? ". Result: " + done : "") })));
+        el("p", { class: "small", text: c.reason || "" }),
+        el("p", { class: "small", text: status })));
     } else if (c && c.type === "nobet") {
       box.append(el("div", { class: "call", role: "status" },
-        el("span", { class: "pill", text: "NO BET" }),
-        el("p", { class: "mute", text: c.reason || "" }),
-        el("p", { class: "mute", text: stat1 })));
+        el("div", { class: "top" }, el("span", { class: "tag plain", text: "No bet" })),
+        el("p", { class: "small", text: c.reason || "" }),
+        el("p", { class: "small", text: status })));
     } else {
       box.append(el("div", { class: "call", role: "status" },
-        el("span", { class: "pill", text: "NO CALL YET" }),
-        el("p", { class: "mute", text: "Betfair prices for this race have not been picked up yet. The page refreshes about once an hour." })));
+        el("div", { class: "top" }, el("span", { class: "tag plain", text: "No call yet" })),
+        el("p", { class: "small", text: "Betfair prices for this race haven't been picked up yet. The page refreshes about once an hour." })));
     }
     if (r.result && r.result.winner) {
-      box.append(el("p", { class: "foot", style: "padding-top:0;padding-bottom:10px", text: "Winner: " + r.result.winner }));
+      box.append(el("p", { class: "foot", style: "padding:0 var(--s4) var(--s4)", text: "Winner: " + r.result.winner }));
     }
 
     var seen = (state.data && state.data.resultsRaces) || 0;
     var since = (state.data && state.data.resultsSince) || "";
-    var hw = el("div", { class: "hw" }, el("h4", { text: "Homework: have these horses met before?" }));
+    var hw = el("div", { class: "sect" }, el("h3", { text: "Have these horses met before?" }));
     if (r.notes && r.notes.length) {
       hw.append(el("ul", null, r.notes.map(function (n) { return el("li", { text: n }); })));
     } else {
-      hw.append(el("p", { class: "mute", text: "No earlier meetings between these runners are recorded yet. The record is built from results saved each day" + (since ? " since " + since : "") + " (" + seen + " races so far), so this fills in over the coming weeks." }));
+      hw.append(el("p", { class: "small mute", style: "font-size:14.5px", text: "No earlier meetings between these runners are recorded yet. The record is built from results saved each day" + (since ? " since " + shortDate(since) : "") + " (" + seen + " races so far), so it fills in over the coming weeks." }));
     }
     box.append(hw);
 
-    var cols = [["No.", "nw"], ["Horse", "nw"], ["Jockey", ""], ["Trainer", ""], ["Draw", "r nw"], ["Weight", "r nw"], ["OR", "r nw"], ["Age", "r nw"], ["Days off", "r nw"], ["Gear", "nw"], ["Form", ""]];
+    box.append(el("div", { class: "sect", style: "padding-bottom:0" }, el("h3", { text: "Runners" })));
+    box.append(el("div", { class: "runners" }, r.runners.map(runnerRow)));
+
+    var cols = [["No.", "nw"], ["Horse", "nw"], ["Jockey", ""], ["Trainer", ""], ["Draw", "r nw"], ["Weight", "r nw"], ["Rating", "r nw"], ["Age", "r nw"], ["Days off", "r nw"], ["Gear", "nw"], ["Form", ""]];
     var head = el("tr");
     cols.forEach(function (k) { head.append(el("th", { scope: "col", class: k[1], text: k[0] })); });
     var body = el("tbody");
@@ -410,69 +413,58 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
         el("td", { class: "r nw", text: x.age }),
         el("td", { class: "r nw", text: x.days || "\u2013" }),
         el("td", { class: "nw", text: x.gear }),
-        el("td", { class: "frm", text: x.form })));
+        el("td", { style: "overflow-wrap:anywhere;min-width:92px", text: x.form })));
     });
-    box.append(el("div", { class: "scroll wide" }, el("table", null, el("thead", null, head), body)));
-    box.append(el("div", { class: "runners" }, r.runners.map(runnerCard)));
-    box.append(el("p", { class: "foot", text: "Weight is stones-pounds. OR is the official rating. Off is days since the last run. Form reads left to right, oldest to latest." }));
+    box.append(el("div", { class: "wide" }, el("table", null, el("thead", null, head), body)));
+    box.append(el("div", { class: "sect" }, el("p", { class: "foot", text: "Weight is stones and pounds. Rating is the official rating. Days off is the time since the last run. Form reads left to right, oldest to latest." })));
   }
 
   function renderToday() { renderPicks(); renderMeetings(); if (state.data.meetings.length) { renderRaceList(); renderCard(); } else { clear($("raceList")); clear($("raceCard")); } }
 
-  function shortDate(iso) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
-    if (!m) { return iso || ""; }
-    var mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][parseInt(m[2], 10) - 1];
-    return parseInt(m[3], 10) + " " + mon;
-  }
-
-  function resultText(f) { return f === 1 ? "Won" : String(f); }
+  /* ---------- history ---------- */
 
   function betCard(b) {
     var tag = tagFor(b.role);
     var cls = b.profit > 0 ? "good" : (b.profit < 0 ? "bad" : "");
     return el("div", { class: "hc" },
       el("div", { class: "top" },
-        el("span", { class: "nm" }, b.horse, tag ? el("span", { class: "pill bet", style: "margin-left:6px;padding:1px 7px;font-size:11.5px", text: tag }) : null),
+        el("span", { class: "nm" }, b.horse, tag ? el("span", { class: "tag", style: "margin-left:8px", text: tag }) : null),
         el("span", { class: "pl " + cls, text: money(b.profit) })),
-      el("div", { class: "sub2", text: b.race + " \u00B7 " + shortDate(b.date) }),
-      el("div", { class: "meta" },
-        el("span", null, el("b", { text: "Bet" }), b.bet),
-        el("span", null, el("b", { text: "Odds" }), String(b.odds)),
-        el("span", null, el("b", { text: "Result" }), resultText(b.finished)),
-        el("span", null, el("b", { text: "Staked" }), "\u00A3" + b.staked)));
+      el("p", { class: "when2", text: b.race + ", " + shortDate(b.date) }),
+      el("div", { class: "cols" },
+        fact("Bet", b.bet), fact("Odds", String(b.odds)), fact("Result", b.finished === 1 ? "Won" : String(b.finished)), fact("Staked", "\u00A3" + b.staked)));
   }
-
-  function tagFor(role) { return role === "NAP" ? "NAP" : role === "Next Best" ? "NB" : ""; }
 
   function recordBlock(box, rows, emptyText) {
     if (!rows.length) {
-      box.append(el("div", { class: "panel" }, el("p", { class: "mute", text: emptyText })));
+      box.append(el("p", { class: "foot", text: emptyText }));
       return;
     }
     var staked = 0, profit = 0, wins = 0;
     rows.forEach(function (b) { staked += b.staked; profit += b.profit; if (b.finished === 1) { wins++; } });
     var roi = staked ? profit / staked * 100 : 0;
     var cls = profit > 0 ? "good" : (profit < 0 ? "bad" : "");
-    box.append(el("div", { class: "stats" },
-      el("div", { class: "stat" }, el("span", { text: "Profit / loss" }), el("b", { class: cls, text: money(profit) }), el("span", { text: "\u00A3" + staked + " staked" })),
-      el("div", { class: "stat" }, el("span", { text: "Return" }), el("b", { class: cls, text: (roi > 0 ? "+" : roi < 0 ? "\u2212" : "") + Math.abs(roi).toFixed(1) + "%" }), el("span", { text: "of stakes" })),
-      el("div", { class: "stat" }, el("span", { text: "Bets" }), el("b", { text: String(rows.length) }), el("span", { text: wins + " winners" }))));
+    box.append(el("div", { class: "figures" },
+      el("div", null, el("small", { text: "Profit / loss" }), el("b", { class: cls, text: money(profit) }), el("span", { text: "\u00A3" + staked + " staked" })),
+      el("div", null, el("small", { text: "Return" }), el("b", { class: cls, text: (roi > 0 ? "+" : roi < 0 ? "\u2212" : "") + Math.abs(roi).toFixed(1) + "%" }), el("span", { text: "of stakes" })),
+      el("div", null, el("small", { text: "Bets" }), el("b", { text: String(rows.length) }), el("span", { text: wins + (wins === 1 ? " winner" : " winners") }))));
+
     var head = el("tr");
-    ["Date", "Race", "Horse", "Bet", "Odds", "Result", "Staked", "Profit"].forEach(function (c, i) { head.append(el("th", { scope: "col", class: i > 3 ? "r" : "", text: c })); });
+    ["Date", "Race", "Horse", "Bet", "Odds", "Result", "Staked", "Profit"].forEach(function (c, i) { head.append(el("th", { scope: "col", class: i > 3 ? "r nw" : "", text: c })); });
     var body = el("tbody");
     rows.slice().reverse().forEach(function (b) {
       var tag = tagFor(b.role);
       body.append(el("tr", null,
         el("td", { class: "nw", text: b.date }), el("td", { text: b.race }),
-        el("th", { scope: "row" }, b.horse, tag ? el("span", { class: "pill bet", style: "margin-left:6px;padding:1px 7px;font-size:11.5px", text: tag }) : null),
+        el("th", { scope: "row" }, b.horse, tag ? el("span", { class: "tag", style: "margin-left:6px", text: tag }) : null),
         el("td", { text: b.bet }),
         el("td", { class: "r nw", text: String(b.odds) }), el("td", { class: "r nw", text: b.finished === 1 ? "Won" : String(b.finished) }),
         el("td", { class: "r nw", text: "\u00A3" + b.staked }),
         el("td", { class: "r nw " + (b.profit > 0 ? "good" : b.profit < 0 ? "bad" : ""), text: money(b.profit) })));
     });
-    box.append(el("div", { class: "panel wide" }, el("div", { class: "scroll", style: "padding:0" }, el("table", { style: "min-width:560px" }, el("thead", null, head), body))));
-    box.append(el("div", { class: "hcards" }, rows.slice().reverse().map(betCard)));
+    box.append(el("div", { class: "hlist" },
+      el("div", { class: "htable" }, el("table", null, el("thead", null, head), body)),
+      el("div", { class: "hcards" }, rows.slice().reverse().map(betCard))));
   }
 
   function renderHistory() {
@@ -486,16 +478,16 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
       return (a.date + a.race) < (b.date + b.race) ? -1 : (a.date + a.race) > (b.date + b.race) ? 1 : 0;
     });
     var views = [
-      ["all", "All bets", all, "No bets recorded yet. Every locked call and every NAP and Next Best appears here once it settles, at \u00A310 a bet and 9% commission."],
-      ["nap", "NAP", napRows, "No NAP settled yet. The NAP is chosen each morning at 10:00 and tracked here as a \u00A310 win bet."],
-      ["nb", "Next Best", nbRows, "No Next Best settled yet. It is chosen each morning at 10:00 and tracked here as a \u00A310 win bet."]
+      ["all", "All bets", all, "No bets recorded yet. Every locked call, NAP and Next Best appears here once it settles, at \u00A310 a bet and 9% commission."],
+      ["nap", "NAP", napRows, "No NAP has settled yet. The NAP is chosen each morning at 10:00 and tracked here as a \u00A310 win bet."],
+      ["nb", "Next Best", nbRows, "No Next Best has settled yet. It is chosen each morning at 10:00 and tracked here as a \u00A310 win bet."]
     ];
-    var bar = el("div", { class: "bar", role: "group", "aria-label": "Choose a record" });
+    var bar = $("histTabs");
+    clear(bar);
     views.forEach(function (v) {
-      bar.append(el("button", { class: "tab", type: "button", "aria-pressed": String(state.hsub === v[0]),
+      bar.append(el("button", { type: "button", "aria-pressed": String(state.hsub === v[0]),
         onclick: function () { state.hsub = v[0]; renderHistory(); } }, v[1]));
     });
-    box.append(bar);
     var cur = views.filter(function (v) { return v[0] === state.hsub; })[0] || views[0];
     recordBlock(box, cur[2], cur[3]);
   }
@@ -513,12 +505,12 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
   fetchJson("today.json").then(function (d) {
     state.data = d;
     var when = new Date(d.updated);
-    $("updated").textContent = "Updated " + when.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    $("updated").textContent = "Last updated " + when.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
     var hours = (Date.now() - when.getTime()) / 3600000;
     if (hours > 4) {
       var s = $("stale");
       s.hidden = false;
-      s.textContent = "These cards are " + Math.floor(hours) + " hours old. If so, the hourly update on the laptop has stopped (asleep or offline).";
+      s.textContent = "This page is " + Math.floor(hours) + " hours old. The hourly update on the laptop has stopped, so it may have gone to sleep or lost its connection.";
     }
     var now = new Date(), hhmm = ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2);
     var best = null;
@@ -530,7 +522,7 @@ tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
     if (best) { state.meet = best.m; state.race = best.r; }
     renderToday();
   }).catch(function () {
-    $("raceCard").textContent = "Could not load today's cards. Try again in a minute.";
+    $("raceCard").textContent = "Couldn't load today's races. Try again in a minute.";
   });
   fetchJson("history.json").then(function (h) { state.hist = h; renderHistory(); }).catch(function () { renderHistory(); });
 })();
