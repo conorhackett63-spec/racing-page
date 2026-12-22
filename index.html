@@ -349,7 +349,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
         el("span", { class: "where", text: p.time + " " + p.course }),
         el("span", { class: "where", text: p.reason || "" }));
     })));
-    wrap.append(el("p", { class: "foot", text: "Chosen once at 10:00 and never changed. \u00A310 win bets, tracked in History." }));
+    wrap.append(el("p", { class: "foot", text: "The horse is chosen at 10:00 and never changed. Its price follows the market until 90 minutes before the off, then locks. \u00A310 win bets, tracked in History." }));
     box.append(wrap);
   }
 
@@ -436,14 +436,16 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
 
     state.cards = state.cards || {};
     var fkey = m.course + "|" + r.time;
+    var norm = function (t) { return String(t || "").toLowerCase().replace(/\([^)]*\)/g, "").replace(/[^a-z0-9]/g, ""); };
+    var pk0 = pickFor(m.course, r.time), c0 = r.call;
+    // a NAP or Next Best on the same horse as a plain win Bet is the same bet, so it is shown once, as the NAP or Next Best
+    var sameWin = !!(pk0 && c0 && c0.type === "bet" && c0.bet === "Win" && norm(c0.horse) === norm(pk0.horse));
     if (r.finish) {
-      var norm = function (t) { return String(t || "").toLowerCase().replace(/\([^)]*\)/g, "").replace(/[^a-z0-9]/g, ""); };
-      var pk0 = pickFor(m.course, r.time), c0 = r.call;
       var mine = function (name) {
         var out = [], n = norm(name);
         if (!n) { return out; }
         if (pk0 && norm(pk0.horse) === n) { out.push(pk0.role === "NAP" ? "NAP" : "NB"); }
-        if (c0 && c0.type === "bet" && norm(c0.horse) === n) { out.push("Bet"); }
+        if (c0 && c0.type === "bet" && !sameWin && norm(c0.horse) === n) { out.push("Bet"); }
         return out;
       };
       box.append(el("div", { class: "sect", style: "padding-bottom:0" }, el("h3", { text: "Result" })));
@@ -464,12 +466,15 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
       box.append(el("div", { class: "call bet", role: "status" },
         el("div", { class: "top" }, el("span", { class: "tag", text: pk.role === "NAP" ? "NAP" : "Next Best" }), pdone ? el("span", { class: "small", text: outcome(pk.settled) }) : null),
         el("p", { class: "big", text: pk.horse + " at " + pk.odds }),
-        el("p", { class: "small", text: pk.reason || "" })));
+        el("p", { class: "small", text: pk.reason || "" }),
+        el("p", { class: "small", text: pdone ? "" : (pk.locked ? "Price locked 90 minutes before the off." : "The price follows the market until 90 minutes before the off, then locks.") })));
     }
     var c = r.call;
     var status = c ? (c.status === "locked" ? "Locked 90 minutes before the off." : "Provisional. May change until 90 minutes before the off.") : "";
     var done = c && c.settled !== undefined ? outcome(c.settled) : "";
-    if (c && c.type === "bet") {
+    if (c && c.type === "bet" && sameWin) {
+      /* shown above as the NAP or Next Best */
+    } else if (c && c.type === "bet") {
       box.append(el("div", { class: "call bet", role: "status" },
         el("div", { class: "top" }, el("span", { class: "tag", text: "Bet" }), done ? el("span", { class: "small", text: done }) : null),
         el("p", { class: "big", text: c.bet + ": " + c.horse + (c.odds ? " at " + c.odds : "") }),
