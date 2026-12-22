@@ -64,6 +64,18 @@ header{display:flex;flex-direction:column;gap:var(--s1)}
 .race .m{font-size:12px;line-height:1.2;font-weight:600;color:var(--accent);min-height:14px}
 .race[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 .race[aria-pressed="true"] .m{color:var(--surface);opacity:.85}
+.race.done{border-style:dashed}
+.race.done:not([aria-pressed="true"]) .t{color:var(--mute)}
+.fin{border-top:1px solid var(--rule)}
+.frow{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:var(--s3);padding:var(--s3) var(--s4);border-top:1px solid var(--rule);align-items:baseline}
+.frow:first-child{border-top:0}
+.frow.w{background:var(--soft)}
+.frow .fp{font-weight:700;font-size:15px}
+.frow .fh b{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.frow .fh small{display:block;color:var(--mute);font-size:13.5px;line-height:1.4}
+.frow .fs{text-align:right;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.frow .fs small{display:block;color:var(--mute);font-size:12.5px}
+.fbtn{margin:0 var(--s4) var(--s4);min-height:44px;padding:var(--s2) var(--s4);border-radius:var(--r-ctl);border:1px solid var(--rule);background:var(--surface);font-weight:600}
 
 /* picks */
 .picks{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-box);overflow:hidden}
@@ -374,9 +386,10 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
       var c = r.call;
       var pk = pickFor(m.course, r.time);
       var mark = pk ? (pk.role === "NAP" ? "NAP" : "NB") : (c && c.type === "bet" ? (c.status === "locked" ? "Bet" : "Bet?") : "");
+      if (r.finish && !mark) { mark = "Result"; }
       box.append(el("button", {
-        class: "race", type: "button", "aria-pressed": String(i === state.race),
-        "aria-label": r.time + (mark ? ", " + mark : ""),
+        class: "race" + (r.finish ? " done" : ""), type: "button", "aria-pressed": String(i === state.race),
+        "aria-label": r.time + (r.finish ? ", result in" : "") + (mark && mark !== "Result" ? ", " + mark : ""),
         onclick: function () { pickRace(i, false); }
       }, el("span", { class: "t", text: r.time }), el("span", { class: "m", text: mark })));
     });
@@ -421,6 +434,21 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
       r.name ? el("p", { class: "rname", text: r.name }) : null,
       el("div", { class: "facts" }, facts.map(function (t) { return el("span", { text: t }); }))));
 
+    state.cards = state.cards || {};
+    var fkey = m.course + "|" + r.time;
+    if (r.finish) {
+      box.append(el("div", { class: "sect", style: "padding-bottom:0" }, el("h3", { text: "Result" })));
+      box.append(el("div", { class: "fin" }, r.finish.map(function (f, i) {
+        var who = [f.number ? "No. " + f.number : "", f.jockey, f.trainer].filter(Boolean).join(", ");
+        return el("div", { class: "frow" + (f.pos === "1st" ? " w" : "") },
+          el("span", { class: "fp", text: f.pos }),
+          el("span", { class: "fh" }, el("b", { text: f.horse }), el("small", { text: who })),
+          el("span", { class: "fs" }, f.sp || "\u2013", f.btn && f.pos !== "1st" ? el("small", { text: "beaten " + f.btn }) : null));
+      })));
+      box.append(el("button", { class: "fbtn", type: "button", style: "margin-top:var(--s3)",
+        onclick: function () { state.cards[fkey] = !state.cards[fkey]; renderCard(); },
+        text: state.cards[fkey] ? "Hide the race card" : "Show the race card" }));
+    }
     var pk = pickFor(m.course, r.time);
     if (pk) {
       var pdone = pk.settled !== null && pk.settled !== undefined;
@@ -448,10 +476,11 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
         el("div", { class: "top" }, el("span", { class: "tag plain", text: "No call yet" })),
         el("p", { class: "small", text: "Betfair prices for this race haven't been picked up yet. The page refreshes about once an hour." })));
     }
-    if (r.result && r.result.winner) {
+    if (r.result && r.result.winner && !r.finish) {
       box.append(el("p", { class: "foot", style: "padding:0 var(--s4) var(--s4)", text: "Winner: " + r.result.winner }));
     }
 
+    if (r.finish && !state.cards[fkey]) { return; }
     var seen = (state.data && state.data.resultsRaces) || 0;
     var since = (state.data && state.data.resultsSince) || "";
     var hw = el("div", { class: "sect" }, el("h3", { text: "Have these horses met before?" }));
@@ -586,7 +615,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
   function legList(bet) {
     var box = el("div", { class: "stack", style: "gap:var(--s2)" });
     bet.legs.forEach(function (l) {
-      box.append(el("div", { class: "leg" }, el("b", { text: l.text }), el("small", { text: l.odds.toFixed(2) + (l.src === "Betfair" ? " Betfair" : " assumed") })));
+      box.append(el("div", { class: "leg" }, el("b", { text: l.text }), el("small", { text: l.odds.toFixed(2) + (l.src === "assumed" ? " assumed" : l.src === "Betfair" ? " Betfair" : " US price") })));
     });
     return box;
   }
@@ -595,7 +624,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     clear(box);
     var d = state.nfl;
     if (!d) { box.append(el("p", { class: "foot", text: "No NFL data yet. It appears after the next update." })); return; }
-    $("nflIntro").textContent = "Times are UK time. Tap a game for Betfair's lines and prices, the model's view, the bet if there is one, and players on a streak. Paper trading only.";
+    $("nflIntro").textContent = "Times are UK time. Tap a game for the US lines and prices (shown as UK decimals), the model's view, the bet if there is one, and players on a streak. They are a guide: check the line and price at your own bookmaker. Paper trading only.";
     if (!d.games.length) { box.append(el("p", { class: "foot", text: "No games in the next week." })); return; }
     var days = [], map = {};
     d.games.forEach(function (g) {
@@ -624,7 +653,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
         lines.append(el("p", { class: "mut", text: leans.length ? "The model leans: " + leans.join(", ") + "." : "The model has no lean on this game." }));
         gd.append(lines);
         if (g.bf) {
-          var bfb = el("div", { class: "blk" }, el("h3", { text: "Betfair prices (back, before commission)" }));
+          var bfb = el("div", { class: "blk" }, el("h3", { text: "US lines and prices (decimal)" }));
           if (g.bf.spread) {
             var hh = g.bf.spread.home_handicap;
             bfb.append(el("div", { class: "ln" }, el("span", { text: "Handicap " + g.home + " " + (hh > 0 ? "+" : "\u2212") + Math.abs(hh) }), el("span", { text: g.bf.spread.home + " / " + g.away + " " + g.bf.spread.away })));
@@ -640,7 +669,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
         if (g.bet) {
           var bl = el("div", { class: "blk" }, el("h3", { text: g.bet.locked ? "Bet, locked" : "Bet, not locked yet" }), legList(g.bet));
           bl.append(el("div", { class: "tot" }, el("span", { text: "Stake \u00A310 at " + g.bet.odds.toFixed(2) }), el("span", { text: "Returns \u00A3" + (10 * g.bet.odds).toFixed(2) })));
-          bl.append(el("p", { class: "mut", text: g.bet.locked ? "Locked 90 minutes before kick-off. It will not change." : "It locks 90 minutes before kick-off and can still change until then. Betfair prices have 9% commission taken off. Legs with no Betfair price use an assumed one." }));
+          bl.append(el("p", { class: "mut", text: g.bet.locked ? "Locked 90 minutes before kick-off. It will not change." : "It locks 90 minutes before kick-off and can still change until then. Every leg uses a real US line and price, so a bet only appears when all three legs have one." }));
           gd.append(bl);
         }
         var head = el("div", { class: "blk" }, el("h3", { text: g.players.length ? "Players on a streak of " + d.min_streak + " or more" : "Players on a streak" }));
@@ -658,7 +687,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
             what, bars,
             el("p", { class: "sm", text: "Hit again " + p.hit + "% of " + p.n.toLocaleString("en-GB") + " similar streaks since " + d.seasons.slice(0, 4) + ". Fair odds " + p.fair.toFixed(2) + "." }),
             ctx ? el("p", { class: "sm", text: "In games like this one: " + ctx }) : null,
-            p.bf ? el("p", { class: "sm", text: "Betfair line: over " + p.bf.line + " at " + p.bf.over + (p.bf.under ? ", under at " + p.bf.under : "") + ". He has cleared that line in " + p.bf.streak + " games in a row." }) : null));
+            p.bf ? el("p", { class: "sm", text: "US line: over " + p.bf.line + " at " + p.bf.over + (p.bf.under ? ", under at " + p.bf.under : "") + ". He has cleared that line in " + p.bf.streak + " games in a row. At your own bookmaker, an over at a lower line than " + p.bf.line + " for a similar price is better value." }) : null));
         });
         det.append(gd);
         if (!opened && g.bet) { det.open = true; opened = true; }
@@ -684,7 +713,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
       el("div", null, el("small", { text: "Profit/loss" }), el("b", { class: cls, text: money(profit) }), el("span", { text: "on \u00A3" + staked + " staked" })),
       el("div", null, el("small", { text: "Return" }), el("b", { class: cls, text: (ret > 0 ? "+" : "") + ret.toFixed(1) + "%" }), el("span", { text: "per \u00A31" })),
       el("div", null, el("small", { text: "Bets" }), el("b", { text: String(counted.length) }), el("span", { text: wins + " won" + (open ? ", " + open + " open" : "") }))));
-    box.append(el("p", { class: "foot", text: "Each bet is \u00A310 on a combined bet: streak players plus a game leg the model agrees with. Where Betfair lists a price it is used, with your 9% commission taken off; otherwise an assumed price is used and marked. The legs are treated as one combined bet for this record. A player who doesn't play is dropped from the bet." }));
+    box.append(el("p", { class: "foot", text: "Each bet is \u00A310 on a combined bet: streak players plus a game leg the model agrees with. Prices are US sportsbook prices converted to decimals, with no commission, so profit and loss here is a guide and not what you would have been paid in the UK. A bet is only made when every leg has a real US line and price. The legs are treated as one combined bet for this record. A player who doesn't play is dropped from the bet." }));
     if (!bets.length) {
       box.append(el("p", { class: "foot", text: "No bets yet. A bet is recorded 90 minutes before kick-off when the model finds one." }));
       return;
