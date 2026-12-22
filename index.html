@@ -437,12 +437,21 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     state.cards = state.cards || {};
     var fkey = m.course + "|" + r.time;
     if (r.finish) {
+      var norm = function (t) { return String(t || "").toLowerCase().replace(/\([^)]*\)/g, "").replace(/[^a-z0-9]/g, ""); };
+      var pk0 = pickFor(m.course, r.time), c0 = r.call;
+      var mine = function (name) {
+        var out = [], n = norm(name);
+        if (!n) { return out; }
+        if (pk0 && norm(pk0.horse) === n) { out.push(pk0.role === "NAP" ? "NAP" : "NB"); }
+        if (c0 && c0.type === "bet" && norm(c0.horse) === n) { out.push("Bet"); }
+        return out;
+      };
       box.append(el("div", { class: "sect", style: "padding-bottom:0" }, el("h3", { text: "Result" })));
       box.append(el("div", { class: "fin" }, r.finish.map(function (f, i) {
         var who = [f.number ? "No. " + f.number : "", f.jockey, f.trainer].filter(Boolean).join(", ");
         return el("div", { class: "frow" + (f.pos === "1st" ? " w" : "") },
           el("span", { class: "fp", text: f.pos }),
-          el("span", { class: "fh" }, el("b", { text: f.horse }), el("small", { text: who })),
+          el("span", { class: "fh" }, el("b", null, f.horse, mine(f.horse).map(function (t) { return el("span", { class: "tag", style: "margin-left:8px", text: t }); })), el("small", { text: who })),
           el("span", { class: "fs" }, f.sp || "\u2013", f.btn && f.pos !== "1st" ? el("small", { text: "beaten " + f.btn }) : null));
       })));
       box.append(el("button", { class: "fbtn", type: "button", style: "margin-top:var(--s3)",
