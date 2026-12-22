@@ -687,6 +687,23 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
           bl.append(el("p", { class: "mut", text: g.bet.locked ? "Locked 90 minutes before kick-off. It will not change." : "It locks 90 minutes before kick-off and can still change until then. Every leg uses a real US line and price, so a bet only appears when all three legs have one." }));
           gd.append(bl);
         }
+        var ab = (g.absent ? g.absent.home.concat(g.absent.away) : []);
+        if (ab.length) {
+          var abb = el("div", { class: "blk" }, el("h3", { text: "Key players out or doubtful" }));
+          [[g.away, g.absent.away], [g.home, g.absent.home]].forEach(function (t) {
+            if (t[1].length) { abb.append(el("p", { class: "sm", text: t[0] + ": " + t[1].map(function (x) { return x.name + " (" + x.pos + ", " + x.status.toLowerCase() + ")"; }).join(", ") })); }
+          });
+          gd.append(abb);
+        }
+        if (g.edges && g.edges.length) {
+          var eb = el("div", { class: "blk" }, el("h3", { text: "Where the model beats the price" }));
+          g.edges.forEach(function (x) {
+            eb.append(el("div", { class: "ln" }, el("span", { text: x.name + " " + x.pick.toLowerCase() + " " + x.line + " " + x.market.toLowerCase() }),
+              el("span", { text: x.odds.toFixed(2) + ", model " + Math.round(x.p * 100) + "%" })));
+          });
+          eb.append(el("p", { class: "mut", text: "Model chance against the US price. A price of 1.90 needs 53% to break even. These are recorded as \u00A310 paper bets 90 minutes before kick-off. The model has not yet proved it beats the market, so treat these as a guide." }));
+          gd.append(eb);
+        }
         var head = el("div", { class: "blk" }, el("h3", { text: g.players.length ? "Players on a streak of " + d.min_streak + " or more" : "Players on a streak" }));
         if (!g.players.length) { head.append(el("p", { class: "mut", text: "Nobody is on a streak." })); }
         gd.append(head);
@@ -702,6 +719,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
             what, bars,
             el("p", { class: "sm", text: "Hit again " + p.hit + "% of " + p.n.toLocaleString("en-GB") + " similar streaks since " + d.seasons.slice(0, 4) + ". Fair odds " + p.fair.toFixed(2) + "." }),
             ctx ? el("p", { class: "sm", text: "In games like this one: " + ctx }) : null,
+            p.proj != null ? el("p", { class: "sm", text: "Model projection: " + p.proj + " " + p.market.toLowerCase() + (p.bf && p.bf.p_over != null ? ". Chance of going over " + p.bf.line + ": " + Math.round(p.bf.p_over * 100) + "%." : ".") }) : null,
             p.bf ? el("p", { class: "sm", text: "US line: over " + p.bf.line + " at " + p.bf.over + (p.bf.under ? ", under at " + p.bf.under : "") + ". He has cleared that line in " + p.bf.streak + " games in a row. At your own bookmaker, an over at a lower line than " + p.bf.line + " for a similar price is better value." }) : null));
         });
         det.append(gd);
@@ -710,6 +728,31 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
       });
       box.append(wrap);
     });
+  }
+
+  function renderSingles(box, h) {
+    var items = h && h.singles ? h.singles : [];
+    box.append(el("h2", { class: "ndate", text: "Single bets" }));
+    box.append(el("p", { class: "foot", text: "Every spread lean, total lean and player prop the model likes is recorded as a single \u00A310 bet 90 minutes before kick-off at the US price, with no commission. This is the fairest test of the model, because there are many more of these than combined bets." }));
+    if (!items.length) { box.append(el("p", { class: "foot", text: "None yet. The first are recorded 90 minutes before kick-off." })); return; }
+    var kinds = [["spread", "Spreads"], ["total", "Totals"], ["player", "Player props"]];
+    var rows = el("div", { class: "figures" });
+    kinds.forEach(function (k) {
+      var c = items.filter(function (i) { return i.kind === k[0] && (i.status === "won" || i.status === "lost"); });
+      var st = 0, pr = 0, w = 0;
+      c.forEach(function (i) { st += i.staked; pr += i.profit; if (i.status === "won") { w++; } });
+      rows.append(el("div", null, el("small", { text: k[1] }), el("b", { class: pr > 0 ? "good" : pr < 0 ? "bad" : "", text: c.length ? money(pr) : "\u2013" }),
+        el("span", { text: c.length ? w + " of " + c.length + " won, " + (pr / st * 100 > 0 ? "+" : "") + (pr / st * 100).toFixed(1) + "%" : "none settled" })));
+    });
+    box.append(rows);
+    var list = el("div", { class: "hlist" });
+    items.slice(0, 40).forEach(function (i) {
+      var res = i.status === "won" ? "Won" : i.status === "lost" ? "Lost" : i.status === "void" ? "Void" : "Open";
+      list.append(el("div", { class: "hc" },
+        el("div", { class: "top" }, el("span", { class: "nm", text: i.text }), el("span", { class: "pl " + (i.profit > 0 ? "good" : i.profit < 0 ? "bad" : ""), text: i.status === "open" || i.status === "void" ? res : money(i.profit) })),
+        el("div", { class: "when2", text: i.game + ", " + dayKey(i.kick) + ", odds " + i.odds.toFixed(2) + (i.actual ? ", result " + i.actual : "") })));
+    });
+    box.append(list);
   }
 
   function legMark(r) { return r === "won" ? ["w", "\u2713"] : r === "lost" ? ["l", "\u2717"] : r === "void" ? ["v", "void"] : ["v", ""]; }
@@ -729,10 +772,12 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
       el("div", null, el("small", { text: "Return" }), el("b", { class: cls, text: (ret > 0 ? "+" : "") + ret.toFixed(1) + "%" }), el("span", { text: "per \u00A31" })),
       el("div", null, el("small", { text: "Bets" }), el("b", { text: String(counted.length) }), el("span", { text: wins + " won" + (open ? ", " + open + " open" : "") }))));
     box.append(el("p", { class: "foot", text: "Each bet is \u00A310 on a combined bet: streak players plus a game leg the model agrees with. Prices are US sportsbook prices converted to decimals, with no commission, so profit and loss here is a guide and not what you would have been paid in the UK. A bet is only made when every leg has a real US line and price. The legs are treated as one combined bet for this record. A player who doesn't play is dropped from the bet." }));
+    renderSingles(box, h);
     if (!bets.length) {
-      box.append(el("p", { class: "foot", text: "No bets yet. A bet is recorded 90 minutes before kick-off when the model finds one." }));
+      box.append(el("p", { class: "foot", text: "No combined bets yet. A bet is recorded 90 minutes before kick-off when the model finds one." }));
       return;
     }
+    box.append(el("h2", { class: "ndate", text: "Combined bets" }));
     var list = el("div", { class: "hlist" });
     bets.forEach(function (b) {
       var res = b.status === "won" ? "Won" : b.status === "lost" ? "Lost" : b.status === "void" ? "Void" : "Open";
