@@ -595,7 +595,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
       return (a.date + a.race) < (b.date + b.race) ? -1 : (a.date + a.race) > (b.date + b.race) ? 1 : 0;
     });
     var views = [
-      ["all", "All bets", all, "No bets recorded yet. Every locked call, NAP and Next Best appears here once it settles, at \u00A310 a bet and 9% commission."],
+      ["all", "All bets", all, "No bets recorded yet. Every locked call, NAP and Next Best appears here once it settles, at \u00A310 a bet, before any commission."],
       ["nap", "NAP", napRows, "No NAP has settled yet. The NAP is chosen each morning at 10:00 and tracked here as a \u00A310 win bet."],
       ["nb", "Next Best", nbRows, "No Next Best has settled yet. It is chosen each morning at 10:00 and tracked here as a \u00A310 win bet."]
     ];
@@ -606,6 +606,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
         onclick: function () { state.hsub = v[0]; renderHistory(); } }, v[1]));
     });
     var cur = views.filter(function (v) { return v[0] === state.hsub; })[0] || views[0];
+    box.append(el("p", { class: "foot", text: "Returns are shown at Betfair's starting price with no commission taken off. If you use the Betfair Exchange, check the commission you pay, because your returns will be lower. Bookmaker prices are usually shorter than the exchange price, so real returns will differ again. Paper trading only." }));
     recordBlock(box, cur[2], cur[3]);
   }
 
