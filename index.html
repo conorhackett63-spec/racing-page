@@ -693,15 +693,18 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
             el("p", { class: "mut", text: "A starting QB or a main RB who is out or doubtful changes the game, and the projections do not adjust for that. No bet and no model edges are recorded for this game." })));
         }
         var ab = (g.absent ? g.absent.home.concat(g.absent.away) : []);
-        if (ab.length || g.injury_updated) {
+        if (ab.length || g.injury_updated || g.espn_updated) {
           var abb = el("div", { class: "blk" }, el("h3", { text: "Offensive players out or doubtful" }));
           if (!ab.length) { abb.append(el("p", { class: "mut", text: "None listed for either team." })); }
           [[g.away, g.absent.away], [g.home, g.absent.home]].forEach(function (t) {
-            if (t[1].length) { abb.append(el("p", { class: "sm", text: t[0] + ": " + t[1].map(function (x) { return x.name + " (" + x.pos + ", " + x.status.toLowerCase() + (x.snap != null ? ", " + x.snap + "% of snaps" : "") + (x.manual ? ", added by hand" : "") + ")"; }).join(", ") })); }
+            if (t[1].length) { abb.append(el("p", { class: "sm", text: t[0] + ": " + t[1].map(function (x) { return x.name + " (" + x.pos + ", " + x.status.toLowerCase() + (x.snap != null ? ", " + x.snap + "% of snaps" : "") + (x.manual ? ", added by hand" : (x.src === "ESPN" ? ", ESPN" + (x.at ? " " + new Date(x.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" }) : "") : (x.src === "nflverse" ? ", nflverse list" : ""))) + ")"; }).join(", ") })); }
           });
-          if (g.injury_updated) {
-            var iu = new Date(g.injury_updated);
-            abb.append(el("p", { class: "mut", text: "Free injury list last refreshed " + iu.toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" }) + ". Late news can be missing, so check before relying on it." }));
+          var fresh = [];
+          function ukt(iso) { return new Date(iso).toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" }); }
+          if (g.espn_updated) { fresh.push("ESPN list built " + ukt(g.espn_updated)); }
+          if (g.injury_updated) { fresh.push("nflverse list built " + ukt(g.injury_updated)); }
+          if (fresh.length) {
+            abb.append(el("p", { class: "mut", text: fresh.join(". ") + ". The ESPN list updates through the day, the nflverse list once a day. Late news can still be missing, so check before relying on it." }));
           }
           gd.append(abb);
         }
