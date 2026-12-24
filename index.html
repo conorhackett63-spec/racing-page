@@ -192,6 +192,8 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
 .gd .leg b{font-weight:600}
 .gd .leg small{color:var(--gm);font-size:13.5px;white-space:nowrap}
 .gd .tot span:last-child{white-space:nowrap}
+.gd .lk{display:flex;flex-direction:column;gap:var(--s1);padding-bottom:var(--s2)}
+.gd .lk+.lk{border-top:1px solid var(--gr);padding-top:var(--s2)}
 .gd .tot{display:flex;justify-content:space-between;gap:var(--s3);font-weight:700;font-size:16px;padding-top:var(--s2);border-top:1px solid var(--gr)}
 .pp{display:flex;flex-direction:column;gap:var(--s2);padding:var(--s4);border-top:1px solid var(--gr)}
 .pp .top{display:flex;align-items:baseline;gap:var(--s3);justify-content:space-between}
@@ -634,6 +636,26 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     });
     return box;
   }
+
+  function likelyLine(x, withGame) {
+    var wrap = el("div", { class: "lk" });
+    wrap.append(el("div", { class: "ln" },
+      el("span", { text: x.name + " " + x.pick.toLowerCase() + " " + x.line + " " + x.market.toLowerCase() }),
+      el("span", { text: x.odds.toFixed(2) })));
+    wrap.append(el("p", { class: "mut", text: (withGame ? x.game.replace(" at ", " @ ") + " \u00B7 " : "") + "Model " + Math.round(x.p * 100) + "% \u00B7 " + (x.pick === "Over" ? "cleared" : "stayed under") + " in " + x.hits + " of his last " + x.n + (x.q ? " \u00B7 listed questionable" : "") }));
+    return wrap;
+  }
+  function comboBlock(c, label) {
+    var wrap = el("div", { class: "lk" });
+    wrap.append(el("p", { class: "mut", text: label }));
+    c.legs.forEach(function (l) {
+      wrap.append(el("div", { class: "ln" }, el("span", { text: l.name + " " + l.pick.toLowerCase() + " " + l.line + " " + l.market.toLowerCase() }), el("span", { text: l.odds.toFixed(2) })));
+    });
+    wrap.append(el("div", { class: "tot" }, el("span", { text: "\u00A310 at " + c.odds.toFixed(2) }), el("span", { text: "Returns \u00A3" + (10 * c.odds).toFixed(2) })));
+    return wrap;
+  }
+  var LIKELY_NOTE = "These are the lines the model and the last 10 games both back, not value bets. Bookmakers price them too, and a combo multiplies their margin, so they are recorded in Profit and loss before anyone should trust them.";
+
   function renderNfl() {
     var box = $("nflBody");
     clear(box);
@@ -641,6 +663,17 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     if (!d) { box.append(el("p", { class: "foot", text: "No NFL data yet. It appears after the next update." })); return; }
     $("nflIntro").textContent = "Times are UK time. Tap a game for the US lines and prices (shown as UK decimals), the model's view, the bet if there is one, and players on a streak. They are a guide: check the line and price at your own bookmaker. Paper trading only.";
     if (!d.games.length) { box.append(el("p", { class: "foot", text: "No games in the next week." })); return; }
+    if (d.board && d.board.singles && d.board.singles.length) {
+      box.append(el("h2", { class: "ndate", text: "Most likely lines" }));
+      var bb = el("div", { class: "blk" });
+      d.board.singles.forEach(function (x) { bb.append(likelyLine(x, true)); });
+      var boardEls = [bb];
+      if (d.board.combo) {
+        boardEls.push(el("div", { class: "blk" }, comboBlock(d.board.combo, "One leg from each of the " + d.board.combo.legs.length + " games with the likeliest lines")));
+      }
+      boardEls.push(el("div", { class: "blk" }, el("p", { class: "mut", text: LIKELY_NOTE })));
+      box.append(el("div", { class: "gm" }, el("div", { class: "gd" }, boardEls)));
+    }
     var days = [], map = {};
     d.games.forEach(function (g) {
       var k = dayKey(g.kick);
@@ -660,13 +693,20 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
         var lines = el("div", { class: "blk" },
           el("div", { class: "ln" }, el("span", { text: "Spread" }), el("span", { text: fav(g) })),
           el("div", { class: "ln" }, el("span", { text: "Total" }), el("span", { text: String(g.total) })),
-          el("div", { class: "ln" }, el("span", { text: "Model margin" }), el("span", { text: (g.model_margin >= 0 ? g.home : g.away) + " by " + Math.abs(g.model_margin).toFixed(1) })),
-          el("div", { class: "ln" }, el("span", { text: "Model total" }), el("span", { text: g.model_total.toFixed(1) })));
+          el("div", { class: "ln" }, el("span", { text: g.qb_adjusted ? "Model margin, QB-adjusted" : "Model margin" }), el("span", { text: (g.model_margin >= 0 ? g.home : g.away) + " by " + Math.abs(g.model_margin).toFixed(1) })),
+          el("div", { class: "ln" }, el("span", { text: g.qb_adjusted ? "Model total, QB-adjusted" : "Model total" }), el("span", { text: g.model_total.toFixed(1) })));
         var leans = [];
         if (g.lean_total) { leans.push(g.lean_total + " on the total"); }
         if (g.lean_side) { leans.push(g.lean_side + " on the spread"); }
         lines.append(el("p", { class: "mut", text: leans.length ? "The model leans: " + leans.join(", ") + "." : "The model has no lean on this game." }));
         gd.append(lines);
+        if (g.likely && g.likely.length) {
+          var lk = el("div", { class: "blk" }, el("h3", { text: "Likely to hit" }));
+          g.likely.forEach(function (x) { lk.append(likelyLine(x, false)); });
+          if (g.likely_combo) { lk.append(comboBlock(g.likely_combo, "Combo of the top " + g.likely_combo.legs.length + ", one leg per player")); }
+          lk.append(el("p", { class: "mut", text: LIKELY_NOTE }));
+          gd.append(lk);
+        }
         if (g.bf) {
           var bfb = el("div", { class: "blk" }, el("h3", { text: "US lines and prices (decimal)" }));
           if (g.bf.spread) {
@@ -690,23 +730,34 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
         if (g.hold) {
           gd.append(el("div", { class: "blk" }, el("h3", { text: "Model on hold" }),
             el("p", { class: "sm", text: g.hold }),
-            el("p", { class: "mut", text: "A starting QB or a main RB who is out or doubtful changes the game, and the projections do not adjust for that. No bet and no model edges are recorded for this game." })));
+            el("p", { class: "mut", text: "A starting QB or a main RB who is out or doubtful changes the game, and the player projections do not adjust for that. No combined bet and no player edges are recorded for this game." + (g.qb_angle ? " The spread angle below is tracked on its own." : "") })));
         }
         var ab = (g.absent ? g.absent.home.concat(g.absent.away) : []);
         if (ab.length || g.injury_updated || g.espn_updated) {
-          var abb = el("div", { class: "blk" }, el("h3", { text: "Offensive players out or doubtful" }));
-          if (!ab.length) { abb.append(el("p", { class: "mut", text: "None listed for either team." })); }
-          [[g.away, g.absent.away], [g.home, g.absent.home]].forEach(function (t) {
-            if (t[1].length) { abb.append(el("p", { class: "sm", text: t[0] + ": " + t[1].map(function (x) { return x.name + " (" + x.pos + ", " + x.status.toLowerCase() + (x.snap != null ? ", " + x.snap + "% of snaps" : "") + (x.manual ? ", added by hand" : (x.src === "ESPN" ? ", ESPN" + (x.at ? " " + new Date(x.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" }) : "") : (x.src === "nflverse" ? ", nflverse list" : ""))) + ")"; }).join(", ") })); }
+          var abb = el("div", { class: "blk" }, el("h3", { text: "Injury report" }));
+          if (!ab.length) { abb.append(el("p", { class: "mut", text: "No offensive players listed." })); }
+          var order = { out: 0, doubtful: 1, questionable: 2 };
+          [[g.away, g.absent ? g.absent.away : []], [g.home, g.absent ? g.absent.home : []]].forEach(function (t) {
+            if (!t[1].length) { return; }
+            abb.append(el("p", { class: "mut", text: t[0] }));
+            t[1].slice().sort(function (a, b) { return (order[a.status.toLowerCase()] || 0) - (order[b.status.toLowerCase()] || 0); }).forEach(function (x) {
+              abb.append(el("div", { class: "ln" }, el("span", { text: x.name + " (" + x.pos + ")" }), el("span", { text: x.status })));
+            });
           });
-          var fresh = [];
-          function ukt(iso) { return new Date(iso).toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" }); }
-          if (g.espn_updated) { fresh.push("ESPN list built " + ukt(g.espn_updated)); }
-          if (g.injury_updated) { fresh.push("nflverse list built " + ukt(g.injury_updated)); }
-          if (fresh.length) {
-            abb.append(el("p", { class: "mut", text: fresh.join(". ") + ". The ESPN list updates through the day, the nflverse list once a day. Late news can still be missing, so check before relying on it." }));
+          var stamp1 = g.espn_updated || g.injury_updated;
+          if (stamp1) {
+            abb.append(el("p", { class: "mut", text: "Updated " + new Date(stamp1).toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" }) }));
           }
           gd.append(abb);
+        }
+        if (g.qb_angle) {
+          var qa = g.qb_angle, sd = qa.study || {};
+          var qb = el("div", { class: "blk" }, el("h3", { text: "QB angle" }));
+          qb.append(el("div", { class: "ln" }, el("span", { text: qa.side + " on the spread" }), el("span", { text: qa.team + " QB " + qa.status.toLowerCase() })));
+          qb.append(el("p", { class: "sm", text: qa.qb + " (" + qa.team + ") is " + qa.status.toLowerCase() + ". With him missing, the model's margin is " + (g.model_margin >= 0 ? g.home : g.away) + " by " + Math.abs(g.model_margin).toFixed(1) + (g.model_margin_raw != null ? " (it was " + (g.model_margin_raw >= 0 ? g.home : g.away) + " by " + Math.abs(g.model_margin_raw).toFixed(1) + ")" : "") + ", against a market line of " + fav(g) + "." + (qa.model_agrees ? " The adjusted model agrees with the angle." : "") }));
+          qb.append(el("p", { class: "mut", text: "Since " + sd.since + ", across " + sd.games + " games where a team had no starting QB from the start, the spread moved about " + qa.margin_swing + " points and still the team covered only " + sd.cover + "% of the time, missing by " + sd.miss + " on average. That favours " + qa.side + ". The edge is small and not yet proven, so it is tracked on its own in Profit and loss." }));
+          qb.append(el("p", { class: "mut", text: "Totals: no angle. The market cuts about " + qa.total_swing + " points and the total landed on the line on average." + (qa.lines_at ? " Lines fetched " + new Date(qa.lines_at).toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" }) + ", so check the line has already moved for the news." : "") }));
+          gd.append(qb);
         }
         if (g.edges && g.edges.length) {
           var eb = el("div", { class: "blk" }, el("h3", { text: "Where the model beats the price" }));
@@ -746,9 +797,9 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
   function renderSingles(box, h) {
     var items = h && h.singles ? h.singles : [];
     box.append(el("h2", { class: "ndate", text: "Single bets" }));
-    box.append(el("p", { class: "foot", text: "Every spread lean, total lean and player prop the model likes is recorded as a single \u00A310 bet 90 minutes before kick-off at the US price, with no commission. This is the fairest test of the model, because there are many more of these than combined bets." }));
+    box.append(el("p", { class: "foot", text: "Every spread lean, total lean, player prop edge and likely-to-hit line is recorded as a single \u00A310 bet 90 minutes before kick-off at the US price, with no commission. This is the fairest test of the model, because there are many more of these than combined bets." }));
     if (!items.length) { box.append(el("p", { class: "foot", text: "None yet. The first are recorded 90 minutes before kick-off." })); return; }
-    var kinds = [["spread", "Spreads"], ["total", "Totals"], ["player", "Player props"]];
+    var kinds = [["spread", "Spreads"], ["total", "Totals"], ["player", "Player props"], ["angle", "QB angle"], ["likely", "Likely to hit"], ["combo", "Combos"]];
     var rows = el("div", { class: "figures" });
     kinds.forEach(function (k) {
       var c = items.filter(function (i) { return i.kind === k[0] && (i.status === "won" || i.status === "lost"); });
