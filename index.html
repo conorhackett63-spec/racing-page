@@ -227,7 +227,6 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
   </header>
 
   <div class="warn" id="stale" hidden role="alert"></div>
-  <details class="note"><summary>Paper trading only. Not betting advice.</summary><p>Calls come from simple market rules while the real model is built. Each call locks 90 minutes before the off and is recorded in History, win or lose.</p></details>
 
   <div class="sports" role="group" aria-label="Choose a sport">
     <button type="button" id="spRacing" aria-pressed="true">Horse Racing</button>
@@ -650,7 +649,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     clear(box);
     var d = state.nfl;
     if (!d) { box.append(el("p", { class: "foot", text: "No NFL data yet. It appears after the next update." })); return; }
-    $("nflIntro").textContent = "Times are UK time. Tap a game for the US lines and prices (shown as UK decimals), the model's view, the bets the model suggests with their chances, and players on a streak. They are a guide: check the line and price at your own bookmaker. Paper trading only.";
+    $("nflIntro").textContent = "Times are UK time. Tap a game for the US lines and prices (shown as UK decimals), the model's view, the bets the model suggests with their chances, and players on a streak. They are a guide: check the line and price at your own bookmaker.";
     if (!d.games.length) { box.append(el("p", { class: "foot", text: "No games in the next week." })); return; }
     var days = [], map = {};
     d.games.forEach(function (g) {
@@ -709,7 +708,6 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
             bl.append(el("div", { class: "tot" }, el("span", { text: "Stake \u00A310 at " + g.bet.odds.toFixed(2) }), el("span", { text: "Returns \u00A3" + (10 * g.bet.odds).toFixed(2) })));
             bi.append(bl);
           }
-          bi.append(el("p", { class: "mut", text: "Recorded as \u00A310 paper bets 90 minutes before kick-off at the US price. A model chance above the price needs is an edge. Likely is not the same as value." }));
           bt.append(bi);
           gd.append(bt);
         }
