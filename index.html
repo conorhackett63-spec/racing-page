@@ -207,49 +207,6 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
 .legs{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--s1)}
 .legs li{display:flex;justify-content:space-between;gap:var(--s3);font-size:14.5px;line-height:1.4}
 .legs .w{color:var(--good);font-weight:700}.legs .l{color:var(--bad);font-weight:700}.legs .v{color:var(--mute)}
-
-/* greyhounds */
-.sports{grid-template-columns:repeat(3,1fr)}
-.sports button{font-size:15px;padding:0 var(--s1)}
-.dtrack{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-box);overflow:hidden}
-.dtrack>h2{padding:var(--s3) var(--s4);font-size:18px;display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3);border-bottom:1px solid var(--rule)}
-.dtrack>h2 small{font-weight:500;font-size:13.5px;color:var(--mute)}
-.drace{border-top:1px solid var(--rule)}
-.dtrack>h2+.drace{border-top:0}
-.drace>summary,.dog>summary{list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.drace>summary::-webkit-details-marker,.dog>summary::-webkit-details-marker{display:none}
-.drace>summary{padding:var(--s3) var(--s4);display:flex;align-items:baseline;gap:var(--s3);min-height:48px}
-.drace>summary:focus-visible,.dog>summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
-.drace .rt{font-weight:700;font-size:17px;min-width:3.2em}
-.drace .rg{color:var(--mute);font-size:14.5px;white-space:nowrap}
-.drace .rs{margin-left:auto;font-size:14px;text-align:right;color:var(--mute);min-width:0;overflow-wrap:anywhere}
-.drace .rs b{color:var(--ink);font-weight:600}
-.drace[open]>summary{background:var(--soft)}
-.dog{border-top:1px solid var(--rule)}
-.dog>summary{padding:var(--s2) var(--s4);display:flex;align-items:center;gap:var(--s3);min-height:52px}
-.dog>summary::after{content:"\203A";color:var(--mute);font-size:22px;line-height:1;transform:rotate(90deg);transition:transform .15s}
-.dog[open]>summary::after{transform:rotate(-90deg)}
-.dog .dn{flex:1 1 auto;min-width:0;font-weight:600;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
-.dog .dn small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
-.dog .dp{font-weight:700;font-size:16.5px;white-space:nowrap}
-.dog .tagf{font-size:12px;font-weight:700;padding:0 var(--s2);border-radius:var(--r-tag);background:var(--soft);color:var(--ink);margin-left:var(--s1);white-space:nowrap}
-.dog.won>summary .dn{color:var(--good)}
-.dog.out .dn{text-decoration:line-through;color:var(--mute)}
-.dbody{padding:var(--s1) var(--s4) var(--s4) calc(var(--s4) + 30px + var(--s3));display:flex;flex-direction:column;gap:var(--s2)}
-.dbody h4{margin:var(--s2) 0 0;font-size:13px;font-weight:600;color:var(--mute)}
-.fl{display:flex;flex-wrap:wrap;gap:0 var(--s2);font-size:14px;line-height:1.5}
-.fl .fd{color:var(--mute);min-width:3.6em}
-.fl .fw{color:var(--good);font-weight:700}.fl .fp{color:var(--amber);font-weight:700}.fl .fn{color:var(--bad);font-weight:700}.fl .fb{color:var(--mute);font-weight:700}
-.dbody p{font-size:14px;line-height:1.5}
-.trap{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;font-weight:800;font-size:16px;line-height:1;box-sizing:border-box}
-.trap.t1{background:#D32F2F;color:#fff}
-.trap.t2{background:#1F5FE0;color:#fff}
-.trap.t3{background:#fff;color:#111;border:2px solid #111}
-.trap.t4{background:#111;color:#fff;border:1.5px solid #C4CAC6}
-.trap.t5{background:#F28C1B;color:#111}
-.trap.t6{background:repeating-linear-gradient(45deg,#111 0 5px,#fff 5px 10px);border:1.5px solid #8A918D}
-.trap.t6 i{font-style:normal;background:#fff;color:#111;border-radius:4px;padding:1px 4px;font-size:14px}
-.trap.sm{width:22px;height:22px;border-radius:6px;font-size:13px}
 </style>
 </head>
 <body>
@@ -265,7 +222,6 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
   <div class="sports" role="group" aria-label="Choose a sport">
     <button type="button" id="spRacing" aria-pressed="true">Horse Racing</button>
     <button type="button" id="spNfl" aria-pressed="false">NFL</button>
-    <button type="button" id="spDogs" aria-pressed="false">Greyhounds</button>
   </div>
 
   <div id="racing" class="stack">
@@ -288,12 +244,6 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     <div class="stack" id="historyBody" style="gap:var(--s4)"></div>
   </section>
 
-  </div>
-
-  <div id="dogsWrap" class="stack" hidden>
-    <div class="seg" id="dogDays" role="group" aria-label="Choose a day" hidden></div>
-    <p class="foot" id="dogIntro"></p>
-    <div class="stack" id="dogsBody" style="gap:var(--s4)"></div>
   </div>
 
   <div id="nflWrap" class="stack" hidden>
@@ -337,7 +287,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
   function $(id) { return document.getElementById(id); }
   function clear(node) { while (node.firstChild) { node.removeChild(node.firstChild); } }
 
-  var state = { sport: "racing", tab: "today", ntab: "games", meet: 0, race: 0, hsub: "all", data: null, hist: null, nfl: null, nhist: null, dogs: null, dlive: null, dday: 0, dogStamp: "", dstale: "", stale: "", racingStamp: "", nflStamp: "" };
+  var state = { sport: "racing", tab: "today", ntab: "games", meet: 0, race: 0, hsub: "all", data: null, hist: null, nfl: null, nhist: null, stale: "", racingStamp: "", nflStamp: "" };
 
   function fetchJson(url) {
     return fetch(url + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) {
@@ -660,116 +610,6 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     recordBlock(box, cur[2], cur[3]);
   }
 
-  // ---------- greyhounds
-  var FIN = { "1": ["Winner", "fw"], "2": ["Placed", "fp"], "3+": ["Not placed", "fn"], "L": ["Beaten", "fb"] };
-  function trapBadge(t, small) {
-    var b = el("span", { class: "trap t" + t + (small ? " sm" : ""), role: "img", "aria-label": "Trap " + t });
-    if (String(t) === "6") { b.append(el("i", { text: "6" })); } else { b.textContent = String(t); }
-    return b;
-  }
-  function priceText(p) { return p ? p.toFixed(2) : "\u2013"; }
-  function dogRow(r, done) {
-    var det = el("details", { class: "dog" + (r.w ? " won" : "") + (r.out ? " out" : "") });
-    var nm = el("span", { class: "dn" }, r.d);
-    if (r.fav) { nm.append(el("span", { class: "tagf", text: "Fav" })); }
-    if (r.w) { nm.append(el("small", { text: "Winner" })); }
-    else if (r.new) { nm.append(el("small", { text: "No earlier runs on file" })); }
-    var pr = (done && r.bsp) ? r.bsp : r.p;
-    det.append(el("summary", null, trapBadge(r.t), nm, el("span", { class: "dp", text: r.out ? "Out" : priceText(pr) })));
-    var body = el("div", { class: "dbody" });
-    if (r.f && r.f.length) {
-      body.append(el("h4", { text: "Last " + r.f.length + " run" + (r.f.length === 1 ? "" : "s") }));
-      r.f.forEach(function (x) {
-        var fin = FIN[x[5]] || ["", ""];
-        var d = x[0].split("-");
-        var when = new Date(Date.UTC(+d[0], +d[1] - 1, +d[2])).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-        var line = el("div", { class: "fl" }, el("span", { class: "fd", text: when }),
-          el("span", { text: x[1] + " \u00B7 " + x[2] + " \u00B7 " + x[3] + "m \u00B7 Trap " + x[4] + " \u00B7" }),
-          el("span", { class: fin[1], text: fin[0] }),
-          el("span", { text: "\u00B7 " + x[6] + " ran" + (x[7] ? " \u00B7 BSP " + x[7].toFixed(2) : "") }));
-        body.append(line);
-      });
-    } else {
-      body.append(el("p", { class: "mute", text: "No earlier runs on file for this dog." }));
-    }
-    if (r.rec) { body.append(el("h4", { text: "At this track and distance" }), el("p", { text: r.rec })); }
-    if (r.h && r.h.length) {
-      body.append(el("h4", { text: "Met these rivals before" }));
-      r.h.forEach(function (t) { body.append(el("p", { text: t })); });
-    }
-    det.append(body);
-    return det;
-  }
-  function raceBlock(race, open) {
-    var det = el("details", { class: "drace" });
-    if (open) { det.open = true; }
-    var tail;
-    if (race.done) {
-      var w = race.runners.filter(function (x) { return x.w; })[0];
-      tail = w ? el("span", { class: "rs" }, "Won by ", el("b", { text: w.d })) : el("span", { class: "rs", text: race.pending ? "Result due" : "Finished" });
-    } else {
-      var f = race.runners.filter(function (x) { return x.fav; })[0];
-      tail = f ? el("span", { class: "rs" }, "Fav ", el("b", { text: f.d + " " + priceText(f.p) })) : el("span", { class: "rs", text: "Prices about 2h before" });
-    }
-    det.append(el("summary", null, el("span", { class: "rt", text: race.off }),
-      el("span", { class: "rg", text: [race.grade, race.dist ? race.dist + "m" : ""].filter(Boolean).join(" \u00B7 ") }), tail));
-    race.runners.forEach(function (r) { det.append(dogRow(r, race.done)); });
-    return det;
-  }
-  function renderDogs() {
-    var box = $("dogsBody"), bar = $("dogDays");
-    clear(box);
-    var d = state.dogs;
-    if (!d || !d.days || !d.days.length) {
-      bar.hidden = true;
-      $("dogIntro").textContent = "";
-      box.append(el("p", { class: "foot", text: "No greyhound races listed yet. They appear after the next update." }));
-      return;
-    }
-    if (state.dday >= d.days.length) { state.dday = 0; }
-    clear(bar);
-    bar.hidden = d.days.length < 2;
-    var tz = "Europe/London";
-    var todayStr = new Date().toLocaleDateString("en-CA", { timeZone: tz });
-    var tomStr = new Date(Date.now() + 86400000).toLocaleDateString("en-CA", { timeZone: tz });
-    function dayLabel(ds) {
-      if (ds === todayStr) { return "Today"; }
-      if (ds === tomStr) { return "Tomorrow"; }
-      return new Date(ds + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-    }
-    d.days.forEach(function (day, i) {
-      bar.append(el("button", { type: "button", "aria-pressed": String(i === state.dday),
-        onclick: function () { state.dday = i; renderDogs(); } }, dayLabel(day.date)));
-    });
-    var live = (state.dlive && state.dlive.races) || {};
-    function merged(day, t, r) {
-      var L = live[day.date + "|" + t.venue + "|" + r.off] || {};
-      return { off: r.off, grade: r.grade, dist: r.dist, done: !!L.done, pending: !!L.pending,
-        runners: r.runners.map(function (x) {
-          var k = String(x.t), y = {};
-          Object.keys(x).forEach(function (q) { y[q] = x[q]; });
-          y.p = L.p ? (L.p[k] || null) : null;
-          y.fav = L.fav != null && String(L.fav) === k;
-          y.w = L.w != null && String(L.w) === k;
-          y.bsp = L.bsp ? (L.bsp[k] || null) : null;
-          y.out = !!(L.out && L.out.map(String).indexOf(k) >= 0);
-          return y;
-        }) };
-    }
-    var hist = d.history_to ? new Date(d.history_to + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }) : "";
-    $("dogIntro").textContent = "British tracks Betfair lists, times in UK time. Tap a race for its dogs and a dog for its form. Prices are Betfair's, shown from about two hours before the off. Form comes from Betfair's starting-price files" + (hist ? " up to " + hist : "") + ". We tested this form on 70,000 races and it added nothing on top of the price, so there are no tips here: the favourite wins about 37% of races, and that is the benchmark.";
-    var day = d.days[state.dday];
-    var nowHM = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
-    day.tracks.forEach(function (t) {
-      var card = el("section", { class: "dtrack" }, el("h2", null, t.venue, el("small", { text: t.races.length + " race" + (t.races.length === 1 ? "" : "s") })));
-      var next = -1;
-      var rs = t.races.map(function (r) { return merged(day, t, r); });
-      rs.forEach(function (r, i) { if (next < 0 && !r.done && (day.date !== todayStr || r.off >= nowHM)) { next = i; } });
-      rs.forEach(function (r, i) { card.append(raceBlock(r, i === next)); });
-      box.append(card);
-    });
-  }
-
   var NFL_TZ = "Europe/London";
   function dayKey(iso) {
     return new Date(iso).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: NFL_TZ });
@@ -966,14 +806,13 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
   }
 
   function refreshHeader() {
-    var nfl = state.sport === "nfl", dogs = state.sport === "dogs";
-    $("title").textContent = nfl ? "Conor's NFL Model" : (dogs ? "Conor's Greyhounds" : "Conor's Racing Model");
-    var st = nfl ? state.nflStamp : (dogs ? state.dogStamp : state.racingStamp);
+    var nfl = state.sport === "nfl";
+    $("title").textContent = nfl ? "Conor's NFL Model" : "Conor's Racing Model";
+    var st = nfl ? state.nflStamp : state.racingStamp;
     $("updated").textContent = st ? "Last updated " + st : "";
     var s = $("stale");
-    var msg = dogs ? state.dstale : state.stale;
-    s.hidden = nfl || !msg;
-    s.textContent = msg;
+    s.hidden = nfl || !state.stale;
+    s.textContent = state.stale;
   }
   function stamp(iso) {
     return new Date(iso).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -982,10 +821,8 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     state.sport = sp;
     $("racing").hidden = sp !== "racing";
     $("nflWrap").hidden = sp !== "nfl";
-    $("dogsWrap").hidden = sp !== "dogs";
     $("spRacing").setAttribute("aria-pressed", String(sp === "racing"));
     $("spNfl").setAttribute("aria-pressed", String(sp === "nfl"));
-    $("spDogs").setAttribute("aria-pressed", String(sp === "dogs"));
     refreshHeader();
   }
   function setNtab(t) {
@@ -997,7 +834,6 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
   }
   $("spRacing").addEventListener("click", function () { setSport("racing"); });
   $("spNfl").addEventListener("click", function () { setSport("nfl"); });
-  $("spDogs").addEventListener("click", function () { setSport("dogs"); });
   $("tabGames").addEventListener("click", function () { setNtab("games"); });
   $("tabPnl").addEventListener("click", function () { setNtab("pnl"); });
 
@@ -1034,14 +870,6 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
   });
   fetchJson("history.json").then(function (h) { state.hist = h; renderHistory(); }).catch(function () { renderHistory(); });
   fetchJson("nfl.json").then(function (n) { state.nfl = n; state.nflStamp = stamp(n.updated); refreshHeader(); renderNfl(); }).catch(function () { renderNfl(); });
-  fetchJson("dogs.json").then(function (g) { state.dogs = g; renderDogs(); }).catch(function () { renderDogs(); });
-  fetchJson("dogs_live.json").then(function (g) {
-    state.dlive = g;
-    state.dogStamp = stamp(g.updated);
-    var hrs = (Date.now() - new Date(g.updated).getTime()) / 3600000;
-    state.dstale = hrs > 4 ? "These prices are " + Math.floor(hrs) + " hours old. The update on the laptop has stopped, so it may have gone to sleep or lost its connection." : "";
-    refreshHeader(); renderDogs();
-  }).catch(function () { renderDogs(); });
   fetchJson("nfl_history.json").then(function (h) { state.nhist = h; renderPnl(); }).catch(function () { renderPnl(); });
 })();
 </script>
