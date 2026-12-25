@@ -194,6 +194,8 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
 .gd .tot span:last-child{white-space:nowrap}
 .gd .lk{display:flex;flex-direction:column;gap:var(--s1);padding-bottom:var(--s2)}
 .gd .lk+.lk{border-top:1px solid var(--gr);padding-top:var(--s2)}
+.gm .ko{display:flex;flex-direction:column;align-items:center;gap:2px}
+.gm .ko .mut{font-size:13px;font-weight:400}
 .gd .bets{border:1px solid var(--gr);border-radius:8px;margin:var(--s4)}
 .gd .bets>summary{padding:var(--s2);font-weight:600;cursor:pointer}
 .gd .bi{padding:0 var(--s2) var(--s2);display:flex;flex-direction:column;gap:var(--s2)}
@@ -555,21 +557,30 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
         fact("Bet", b.bet), fact("Odds", String(b.odds)), fact("Result", resultLabel(b.finished)), fact("Staked", "\u00A3" + b.staked)));
   }
 
+  function roiCell(roi, wins, counted, oddsList) {
+    var cls = roi > 0 ? "good" : roi < 0 ? "bad" : "";
+    var strike = counted ? Math.round(wins / counted * 100) : 0;
+    var avg = oddsList.length ? oddsList.reduce(function (a, b) { return a + b; }, 0) / oddsList.length : 0;
+    return el("div", null, el("small", { text: "ROI" }),
+      el("b", { class: cls, text: (roi > 0 ? "+" : roi < 0 ? "\u2212" : "") + Math.abs(roi).toFixed(1) + "%" }),
+      el("span", { text: counted ? "Strike rate " + strike + "%, average odds " + avg.toFixed(2) : "no settled bets" }));
+  }
   function recordBlock(box, rows, emptyText) {
     if (!rows.length) {
       box.append(el("p", { class: "foot", text: emptyText }));
       return;
     }
-    var staked = 0, profit = 0, wins = 0, counted = 0, voids = 0;
+    var staked = 0, profit = 0, wins = 0, counted = 0, voids = 0, oddsSeen = [];
     rows.forEach(function (b) {
       if (b.finished === "NR") { voids++; return; }   // a non-runner is listed but never counted
       counted++; staked += b.staked; profit += b.profit; if (b.finished === 1) { wins++; }
+      if (parseFloat(b.odds) > 0) { oddsSeen.push(parseFloat(b.odds)); }
     });
     var roi = staked ? profit / staked * 100 : 0;
     var cls = profit > 0 ? "good" : (profit < 0 ? "bad" : "");
     box.append(el("div", { class: "figures" },
       el("div", null, el("small", { text: "Profit / loss" }), el("b", { class: cls, text: money(profit) }), el("span", { text: "\u00A3" + staked + " staked" })),
-      el("div", null, el("small", { text: "Return" }), el("b", { class: cls, text: (roi > 0 ? "+" : roi < 0 ? "\u2212" : "") + Math.abs(roi).toFixed(1) + "%" }), el("span", { text: "of stakes" })),
+      roiCell(roi, wins, counted, oddsSeen),
       el("div", null, el("small", { text: "Bets" }), el("b", { text: String(counted) }), el("span", { text: wins + (wins === 1 ? " winner" : " winners") + (voids ? ", " + voids + " non-runner" + (voids === 1 ? "" : "s") + " not counted" : "") }))));
 
     var head = el("tr");
@@ -662,8 +673,10 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
       var wrap = el("div", { class: "nday" }, el("h2", { class: "ndate", text: k }));
       map[k].forEach(function (g) {
         var det = el("details", { class: "gm" });
-        var sm = el("summary", null, teamRow(g.away_name, g.away_rec, g.away_color), teamRow(g.home_name, g.home_rec, g.home_color),
-          el("div", { class: "ko", text: kickTime(g.kick) }));
+        var lv = g.live && g.live.state !== "pre" ? g.live : null;
+        var ko = el("div", { class: "ko" }, el("span", { text: lv ? (lv.state === "post" ? "Final" : lv.detail) : kickTime(g.kick) }));
+        if (lv) { ko.append(el("span", { class: "mut", text: g.away + " " + lv.away + ", " + g.home + " " + lv.home })); }
+        var sm = el("summary", null, teamRow(g.away_name, g.away_rec, g.away_color), teamRow(g.home_name, g.home_rec, g.home_color), ko);
         if (g.bets && g.bets.singles.length) { sm.append(el("span", { class: "badge", text: g.bets.singles.length + (g.bets.singles.length === 1 ? " bet" : " bets") })); }
         det.append(sm);
         var gd = el("div", { class: "gd" });
@@ -689,6 +702,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
             one.append(el("div", { class: "ln" }, el("span", { text: "Model chance" }), el("span", { text: Math.round(x.p * 100) + "%" })));
             one.append(el("div", { class: "ln" }, el("span", { text: "Model fair odds" }), el("span", { text: x.fair ? x.fair.toFixed(2) : "-" })));
             one.append(el("div", { class: "ln" }, el("span", { text: "Edge on the price" }), el("span", { text: (x.ev >= 0 ? "+" : "") + (x.ev * 100).toFixed(1) + "%" })));
+            if (x.now != null) { one.append(el("div", { class: "ln" }, el("span", { text: g.live && g.live.state === "post" ? "Final total" : "So far" }), el("span", { text: String(x.now) }))); }
             one.append(el("p", { class: "mut", text: x.why }));
             bi.append(one);
           });
@@ -789,7 +803,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
       var res = i.status === "won" ? "Won" : i.status === "lost" ? "Lost" : i.status === "void" ? "Void" : "Open";
       list.append(el("div", { class: "hc" },
         el("div", { class: "top" }, el("span", { class: "nm", text: i.text }), el("span", { class: "pl " + (i.profit > 0 ? "good" : i.profit < 0 ? "bad" : ""), text: i.status === "open" || i.status === "void" ? res : money(i.profit) })),
-        el("div", { class: "when2", text: i.game + ", " + dayKey(i.kick) + ", odds " + i.odds.toFixed(2) + (i.actual ? ", result " + i.actual : "") })));
+        el("div", { class: "when2", text: i.game + ", " + dayKey(i.kick) + ", odds " + i.odds.toFixed(2) + (i.actual ? ", result " + i.actual + (i.source ? " (ESPN, to be checked)" : "") : "") })));
     });
     box.append(list);
   }
@@ -808,7 +822,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     var cls = profit > 0 ? "good" : profit < 0 ? "bad" : "";
     box.append(el("div", { class: "figures" },
       el("div", null, el("small", { text: "Profit/loss" }), el("b", { class: cls, text: money(profit) }), el("span", { text: "on \u00A3" + staked + " staked" })),
-      el("div", null, el("small", { text: "Return" }), el("b", { class: cls, text: (ret > 0 ? "+" : "") + ret.toFixed(1) + "%" }), el("span", { text: "per \u00A31" })),
+      roiCell(ret, wins, counted.length, counted.map(function (b) { return b.odds; })),
       el("div", null, el("small", { text: "Bets" }), el("b", { text: String(counted.length) }), el("span", { text: wins + " won" + (open ? ", " + open + " open" : "") }))));
     box.append(el("p", { class: "foot", text: "Each bet is \u00A310 on a combined bet: streak players plus a game leg the model agrees with. Prices are US sportsbook prices converted to decimals, with no commission, so profit and loss here is a guide and not what you would have been paid in the UK. A bet is only made when every leg has a real US line and price. The legs are treated as one combined bet for this record. A player who doesn't play is dropped from the bet." }));
     renderSingles(box, h);
@@ -828,7 +842,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
       });
       list.append(el("div", { class: "hc" },
         el("div", { class: "top" }, el("span", { class: "nm", text: b.game }), el("span", { class: "pl " + (b.profit > 0 ? "good" : b.profit < 0 ? "bad" : ""), text: pl || res })),
-        el("div", { class: "when2", text: dayKey(b.kick) + ", " + res + ", odds " + b.odds.toFixed(2) }),
+        el("div", { class: "when2", text: dayKey(b.kick) + ", " + res + ", odds " + b.odds.toFixed(2) + (b.source ? " (ESPN, to be checked)" : "") }),
         legs));
     });
     box.append(list);
