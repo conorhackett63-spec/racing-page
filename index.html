@@ -194,6 +194,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
 .gd .tot span:last-child{white-space:nowrap}
 .gd .lk{display:flex;flex-direction:column;gap:var(--s1);padding-bottom:var(--s2)}
 .gd .lk+.lk{border-top:1px solid var(--gr);padding-top:var(--s2)}
+.rolebadge,.gm .rolebadge{position:static;display:inline-block;font-size:12.5px;font-weight:700;padding:1px var(--s2);border-radius:var(--r-tag);background:var(--ga,#4DB383);color:#08140D;margin-right:8px;vertical-align:middle;right:auto;bottom:auto}
 .hc.tc{position:relative}
 .hc.tc::before{content:"";position:absolute;left:0;top:14%;bottom:14%;width:5px;border-radius:0 3px 3px 0;background:var(--c,#888)}
 .pbar{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s2)}
@@ -711,7 +712,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
             : "Not recorded yet. These lock 90 minutes before kick-off and can still change until then.";
           bi.append(el("p", { class: "mut", text: stText }));
           (g.bets.picks || []).forEach(function (pk) {
-            var pb2 = el("div", { class: "mult" }, el("h3", { text: pk.role + (pk.legs.length > 1 ? ": double" : "") }));
+            var pb2 = el("div", { class: "mult pick" }, el("h3", null, el("span", { class: "badge rolebadge", text: pk.role }), pk.legs.length > 1 ? " Double" : " Single"));
             pk.legs.forEach(function (l) { pb2.append(el("div", { class: "ln" }, el("span", { text: l.text }), el("span", { text: l.odds.toFixed(2) }))); });
             pb2.append(el("div", { class: "ln" }, el("span", { text: pk.legs.length > 1 ? "Combined price" : "Price" }), el("span", { text: pk.odds.toFixed(2) })));
             pb2.append(el("div", { class: "ln" }, el("span", { text: "Model chance" }), el("span", { text: Math.round(pk.p * 100) + "%" })));
@@ -720,7 +721,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
           if (g.bets.note) { bi.append(el("p", { class: "mut", text: g.bets.note + " See the injury report below." })); }
           g.bets.singles.forEach(function (x) {
             var one = el("details", { class: "one" },
-              el("summary", null, el("span", { class: "ot", text: (x.role ? x.role + ": " : "") + x.text }),
+              el("summary", null, el("span", { class: "ot" }, x.role ? el("span", { class: "badge rolebadge", text: x.role }) : null, x.text),
                 el("span", { class: "op", text: x.odds.toFixed(2) + " \u00B7 " + Math.round(x.p * 100) + "%" })));
             one.append(el("div", { class: "ln" }, el("span", { text: "Price offered" }), el("span", { text: x.odds.toFixed(2) })));
             one.append(el("div", { class: "ln" }, el("span", { text: "Model chance" }), el("span", { text: Math.round(x.p * 100) + "%" })));
@@ -829,7 +830,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     if (!pb && i.actual) { note += ", result " + i.actual; }
     var label = i.name && i.team && i.text.indexOf(i.name) === 0 ? i.name + " (" + i.team + ")" + i.text.slice(i.name.length) : i.text;
     var card = el("div", { class: "hc" + (i.color ? " tc" : "") },
-      el("div", { class: "top" }, el("span", { class: "nm", text: (tag ? tag + ": " : "") + label }), el("span", { class: "pl " + (i.profit > 0 ? "good" : i.profit < 0 ? "bad" : ""), text: i.status === "open" || i.status === "void" ? res : money(i.profit) })),
+      el("div", { class: "top" }, el("span", { class: "nm" }, tag ? el("span", { class: "badge rolebadge", text: tag }) : null, label), el("span", { class: "pl " + (i.profit > 0 ? "good" : i.profit < 0 ? "bad" : ""), text: i.status === "open" || i.status === "void" ? res : money(i.profit) })),
       el("div", { class: "when2", text: note }));
     if (i.color) { card.style.setProperty("--c", i.color); }
     if (pb) { card.append(pb); }
