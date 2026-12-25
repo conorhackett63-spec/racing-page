@@ -194,6 +194,13 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
 .gd .tot span:last-child{white-space:nowrap}
 .gd .lk{display:flex;flex-direction:column;gap:var(--s1);padding-bottom:var(--s2)}
 .gd .lk+.lk{border-top:1px solid var(--gr);padding-top:var(--s2)}
+.pbar{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s2)}
+.ptrack{position:relative;flex:1;height:10px;border-radius:5px;background:var(--soft)}
+.pf{height:100%;border-radius:5px}
+.pf.good{background:var(--good)}.pf.bad{background:var(--bad)}.pf.live{background:var(--amber)}
+.pbub{position:absolute;top:50%;transform:translate(-50%,-50%);min-width:30px;height:24px;padding:0 6px;border-radius:12px;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#fff;border:2px solid var(--surface)}
+.pbub.good{background:var(--good)}.pbub.bad{background:var(--bad)}.pbub.live{background:var(--amber);color:#101513}
+.pend{font-size:13px;font-weight:600;color:var(--mute);min-width:34px;text-align:right}
 .gm .tm.lose{opacity:.38}
 .gm .tm.sc .tr{font-size:22px;font-weight:700;color:inherit}
 .gd .bets{border:1px solid var(--gr);border-radius:8px;margin:var(--s4)}
@@ -786,6 +793,21 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     });
   }
 
+  function progBar(i) {
+    if (i.kind !== "player" && i.kind !== "likely" && i.kind !== "total") { return null; }
+    var cur = null;
+    if (i.status === "won" || i.status === "lost") { cur = parseFloat(i.actual); } else if (i.status === "open" && i.now != null) { cur = i.now; }
+    if (cur == null || isNaN(cur) || !i.line) { return null; }
+    var done = i.status !== "open" || i.live === "post";
+    var over = i.pick === "Over";
+    var col = over ? (cur > i.line ? "good" : done ? "bad" : "live") : (cur > i.line ? "bad" : done ? "good" : "live");
+    var pct = Math.max(0, Math.min(100, cur / i.line * 100));
+    var fill = el("div", { class: "pf " + col });
+    fill.style.width = pct + "%";
+    var bub = el("div", { class: "pbub " + col, text: String(Math.round(cur * 10) / 10) });
+    bub.style.left = Math.max(10, Math.min(90, pct)) + "%";
+    return el("div", { class: "pbar" }, el("div", { class: "ptrack" }, fill, bub), el("span", { class: "pend", text: String(i.line) }));
+  }
   function renderSingles(box, h) {
     var items = h && h.singles ? h.singles : [];
     box.append(el("h2", { class: "ndate", text: "Single bets" }));
@@ -804,9 +826,14 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     var list = el("div", { class: "hlist" });
     items.slice(0, 40).forEach(function (i) {
       var res = i.status === "won" ? "Won" : i.status === "lost" ? "Lost" : i.status === "void" ? "Void" : "Open";
-      list.append(el("div", { class: "hc" },
+      var pb = progBar(i);
+      var note = "Odds " + i.odds.toFixed(2) + (i.status === "open" && i.wait ? ". " + i.wait : "") + (i.source ? " (ESPN, to be checked)" : "");
+      if (!pb && i.actual) { note += ", result " + i.actual; }
+      var card = el("div", { class: "hc" },
         el("div", { class: "top" }, el("span", { class: "nm", text: i.text }), el("span", { class: "pl " + (i.profit > 0 ? "good" : i.profit < 0 ? "bad" : ""), text: i.status === "open" || i.status === "void" ? res : money(i.profit) })),
-        el("div", { class: "when2", text: i.game + ", " + dayKey(i.kick) + ", odds " + i.odds.toFixed(2) + (i.status === "open" && i.wait ? ". " + i.wait : "") + (i.actual ? ", result " + i.actual + (i.source ? " (ESPN, to be checked)" : "") : "") })));
+        el("div", { class: "when2", text: note }));
+      if (pb) { card.append(pb); }
+      list.append(card);
     });
     box.append(list);
   }
