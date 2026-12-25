@@ -844,17 +844,19 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     clear(box);
     var h = state.nhist;
     var bets = h ? h.bets : [];
-    var counted = bets.filter(function (b) { return b.status === "won" || b.status === "lost"; });
+    var singles = h && h.singles ? h.singles : [];
+    var everything = bets.concat(singles);
+    var counted = everything.filter(function (b) { return b.status === "won" || b.status === "lost"; });
     var staked = 0, profit = 0, wins = 0;
     counted.forEach(function (b) { staked += b.staked; profit += b.profit; if (b.status === "won") { wins++; } });
-    var open = bets.filter(function (b) { return b.status === "open"; }).length;
+    var open = everything.filter(function (b) { return b.status === "open"; }).length;
     var ret = staked ? profit / staked * 100 : 0;
     var cls = profit > 0 ? "good" : profit < 0 ? "bad" : "";
     box.append(el("div", { class: "figures" },
       el("div", null, el("small", { text: "Profit/loss" }), el("b", { class: cls, text: money(profit) }), el("span", { text: "on \u00A3" + staked + " staked" })),
       roiCell(ret, wins, counted.length, counted.map(function (b) { return b.odds; })),
       el("div", null, el("small", { text: "Bets" }), el("b", { text: String(counted.length) }), el("span", { text: wins + " won" + (open ? ", " + open + " open" : "") }))));
-    box.append(el("p", { class: "foot", text: "Each bet is \u00A310 on a combined bet: streak players plus a game leg the model agrees with. Prices are US sportsbook prices converted to decimals, with no commission, so profit and loss here is a guide and not what you would have been paid in the UK. A bet is only made when every leg has a real US line and price. The legs are treated as one combined bet for this record. A player who doesn't play is dropped from the bet." }));
+    box.append(el("p", { class: "foot", text: "The figures above add up every settled bet below, the single bets and the combined bets. Each combined bet is \u00A310 on streak players plus a game leg the model agrees with. Prices are US sportsbook prices converted to decimals, with no commission, so profit and loss here is a guide and not what you would have been paid in the UK. A bet is only made when every leg has a real US line and price. The legs are treated as one combined bet for this record. A player who doesn't play is dropped from the bet." }));
     renderSingles(box, h);
     if (!bets.length) {
       box.append(el("p", { class: "foot", text: "No combined bets yet. A bet is recorded 90 minutes before kick-off when the model finds one." }));
