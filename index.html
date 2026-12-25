@@ -194,8 +194,8 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
 .gd .tot span:last-child{white-space:nowrap}
 .gd .lk{display:flex;flex-direction:column;gap:var(--s1);padding-bottom:var(--s2)}
 .gd .lk+.lk{border-top:1px solid var(--gr);padding-top:var(--s2)}
-.gm .ko{display:flex;flex-direction:column;align-items:center;gap:2px}
-.gm .ko .mut{font-size:13px;font-weight:400}
+.gm .tm.lose{opacity:.38}
+.gm .tm.sc .tr{font-size:22px;font-weight:700;color:inherit}
 .gd .bets{border:1px solid var(--gr);border-radius:8px;margin:var(--s4)}
 .gd .bets>summary{padding:var(--s2);font-weight:600;cursor:pointer}
 .gd .bi{padding:0 var(--s2) var(--s2);display:flex;flex-direction:column;gap:var(--s2)}
@@ -642,8 +642,8 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     var team = g.spread > 0 ? g.home : g.away;
     return team + " \u2212" + Math.abs(g.spread);
   }
-  function teamRow(name, rec, color) {
-    var r = el("div", { class: "tm" }, el("span", { class: "tn", text: name }), el("span", { class: "tr", text: rec }));
+  function teamRow(name, rec, color, cls) {
+    var r = el("div", { class: "tm" + (cls ? " " + cls : "") }, el("span", { class: "tn", text: name }), el("span", { class: "tr", text: rec }));
     r.style.setProperty("--c", color);
     return r;
   }
@@ -674,9 +674,12 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
       map[k].forEach(function (g) {
         var det = el("details", { class: "gm" });
         var lv = g.live && g.live.state !== "pre" ? g.live : null;
-        var ko = el("div", { class: "ko" }, el("span", { text: lv ? (lv.state === "post" ? "Final" : lv.detail) : kickTime(g.kick) }));
-        if (lv) { ko.append(el("span", { class: "mut", text: g.away + " " + lv.away + ", " + g.home + " " + lv.home })); }
-        var sm = el("summary", null, teamRow(g.away_name, g.away_rec, g.away_color), teamRow(g.home_name, g.home_rec, g.home_color), ko);
+        var fin = lv && lv.state === "post";
+        var aw = fin && lv.away > lv.home ? "win" : fin && lv.away < lv.home ? "lose" : "";
+        var hw = fin && lv.home > lv.away ? "win" : fin && lv.home < lv.away ? "lose" : "";
+        var ko = el("div", { class: "ko", text: lv ? (fin ? "" : lv.detail) : kickTime(g.kick) });
+        var sm = el("summary", null, teamRow(g.away_name, lv ? String(lv.away) : g.away_rec, g.away_color, aw + (lv ? " sc" : "")),
+          teamRow(g.home_name, lv ? String(lv.home) : g.home_rec, g.home_color, hw + (lv ? " sc" : "")), ko);
         if (g.bets && g.bets.singles.length) { sm.append(el("span", { class: "badge", text: g.bets.singles.length + (g.bets.singles.length === 1 ? " bet" : " bets") })); }
         det.append(sm);
         var gd = el("div", { class: "gd" });
@@ -803,7 +806,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
       var res = i.status === "won" ? "Won" : i.status === "lost" ? "Lost" : i.status === "void" ? "Void" : "Open";
       list.append(el("div", { class: "hc" },
         el("div", { class: "top" }, el("span", { class: "nm", text: i.text }), el("span", { class: "pl " + (i.profit > 0 ? "good" : i.profit < 0 ? "bad" : ""), text: i.status === "open" || i.status === "void" ? res : money(i.profit) })),
-        el("div", { class: "when2", text: i.game + ", " + dayKey(i.kick) + ", odds " + i.odds.toFixed(2) + (i.actual ? ", result " + i.actual + (i.source ? " (ESPN, to be checked)" : "") : "") })));
+        el("div", { class: "when2", text: i.game + ", " + dayKey(i.kick) + ", odds " + i.odds.toFixed(2) + (i.status === "open" && i.wait ? ". " + i.wait : "") + (i.actual ? ", result " + i.actual + (i.source ? " (ESPN, to be checked)" : "") : "") })));
     });
     box.append(list);
   }
@@ -842,7 +845,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
       });
       list.append(el("div", { class: "hc" },
         el("div", { class: "top" }, el("span", { class: "nm", text: b.game }), el("span", { class: "pl " + (b.profit > 0 ? "good" : b.profit < 0 ? "bad" : ""), text: pl || res })),
-        el("div", { class: "when2", text: dayKey(b.kick) + ", " + res + ", odds " + b.odds.toFixed(2) + (b.source ? " (ESPN, to be checked)" : "") }),
+        el("div", { class: "when2", text: dayKey(b.kick) + ", " + res + ", odds " + b.odds.toFixed(2) + (b.source ? " (ESPN, to be checked)" : "") + (b.status === "open" && b.wait ? ". " + b.wait : "") }),
         legs));
     });
     box.append(list);
