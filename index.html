@@ -194,6 +194,15 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
 .gd .tot span:last-child{white-space:nowrap}
 .gd .lk{display:flex;flex-direction:column;gap:var(--s1);padding-bottom:var(--s2)}
 .gd .lk+.lk{border-top:1px solid var(--gr);padding-top:var(--s2)}
+.dg{border:1px solid var(--rule);border-radius:var(--r-ctl);background:var(--surface)}
+.dg>summary{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s4);cursor:pointer;list-style:none}
+.dg>summary::-webkit-details-marker{display:none}
+.dg>summary .dgt{font-weight:700}
+.dg>summary .dgs{white-space:pre;color:var(--mute);font-size:14px}
+.dg>summary .dgs b{margin-left:4px}
+.dgin{display:flex;flex-direction:column;gap:var(--s2);padding:0 var(--s3) var(--s3)}
+.dg.dt{border:0;border-top:1px solid var(--rule);border-radius:0;background:transparent}
+.dg.dt>summary{padding-left:var(--s2);padding-right:var(--s2)}
 .rolebadge,.gm .rolebadge{position:static;display:inline-block;font-size:12.5px;font-weight:700;padding:1px var(--s2);border-radius:var(--r-tag);background:var(--ga,#4DB383);color:#08140D;margin-right:8px;vertical-align:middle;right:auto;bottom:auto}
 .hc.tc{position:relative}
 .hc.tc::before{content:"";position:absolute;left:0;top:14%;bottom:14%;width:5px;border-radius:0 3px 3px 0;background:var(--c,#888)}
@@ -328,6 +337,10 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
   }
   function resultLabel(f) { return f === 1 ? "Won" : f === "NR" ? "Non-runner" : String(f); }
   function tagFor(role) { return role === "NAP" ? "NAP" : role === "Next Best" ? "NB" : ""; }
+  function longDate(iso) {
+    var d = new Date(iso + "T12:00:00");
+    return isNaN(d) ? iso : d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  }
   function shortDate(iso) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
     if (!m) { return iso || ""; }
@@ -593,22 +606,57 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
       roiCell(roi, wins, counted, oddsSeen),
       el("div", null, el("small", { text: "Bets" }), el("b", { text: String(counted) }), el("span", { text: wins + (wins === 1 ? " winner" : " winners") + (voids ? ", " + voids + " non-runner" + (voids === 1 ? "" : "s") + " not counted" : "") }))));
 
-    var head = el("tr");
-    ["Date", "Race", "Horse", "Bet", "Odds", "Result", "Staked", "Profit"].forEach(function (c, i) { head.append(el("th", { scope: "col", class: i > 3 ? "r nw" : "", text: c })); });
-    var body = el("tbody");
-    rows.slice().reverse().forEach(function (b) {
-      var tag = tagFor(b.role);
-      body.append(el("tr", null,
-        el("td", { class: "nw", text: b.date }), el("td", { text: b.race }),
-        el("th", { scope: "row" }, b.horse, tag ? el("span", { class: "tag", style: "margin-left:6px", text: tag }) : null),
-        el("td", { text: b.bet }),
-        el("td", { class: "r nw", text: String(b.odds) }), el("td", { class: "r nw", text: resultLabel(b.finished) }),
-        el("td", { class: "r nw", text: "\u00A3" + b.staked }),
-        el("td", { class: "r nw " + (b.profit > 0 ? "good" : b.profit < 0 ? "bad" : ""), text: money(b.profit) })));
+    var head0 = null;
+    function rowsView(list) {
+      var head = el("tr");
+      ["Date", "Race", "Horse", "Bet", "Odds", "Result", "Staked", "Profit"].forEach(function (c, i) { head.append(el("th", { scope: "col", class: i > 3 ? "r nw" : "", text: c })); });
+      var body = el("tbody");
+      list.slice().reverse().forEach(function (b) {
+        var tag = tagFor(b.role);
+        body.append(el("tr", null,
+          el("td", { class: "nw", text: b.date }), el("td", { text: b.race }),
+          el("th", { scope: "row" }, b.horse, tag ? el("span", { class: "tag", style: "margin-left:6px", text: tag }) : null),
+          el("td", { text: b.bet }),
+          el("td", { class: "r nw", text: String(b.odds) }), el("td", { class: "r nw", text: resultLabel(b.finished) }),
+          el("td", { class: "r nw", text: "\u00A3" + b.staked }),
+          el("td", { class: "r nw " + (b.profit > 0 ? "good" : b.profit < 0 ? "bad" : ""), text: money(b.profit) })));
+      });
+      return el("div", { class: "hlist" },
+        el("div", { class: "htable" }, el("table", null, el("thead", null, head), body)),
+        el("div", { class: "hcards" }, list.slice().reverse().map(betCard)));
+    }
+    function sum(list) { var s = 0; list.forEach(function (b) { s += b.profit || 0; }); return s; }
+    function summ(title, list) {
+      var p = sum(list);
+      return el("summary", null, el("span", { class: "dgt", text: title }),
+        el("span", { class: "dgs" }, list.length + (list.length === 1 ? " bet" : " bets") + "  ", el("b", { class: p > 0 ? "good" : p < 0 ? "bad" : "", text: money(p) })));
+    }
+    // by day (newest first), then by track within the day
+    var days = [], byDay = {};
+    rows.forEach(function (b) { if (!byDay[b.date]) { byDay[b.date] = []; days.push(b.date); } byDay[b.date].push(b); });
+    days.sort().reverse();
+    var wrap = el("div", { class: "stack", style: "gap:var(--s2)" });
+    days.forEach(function (d, di) {
+      var list = byDay[d];
+      var det = el("details", { class: "dg" }, summ(longDate(d), list));
+      if (di === 0) { det.open = true; }
+      var inner = el("div", { class: "dgin" });
+      var tracks = [], byTrack = {};
+      list.forEach(function (b) {
+        var t = String(b.race || "").replace(/^\d{1,2}:\d{2}\s+/, "") || "Other";
+        if (!byTrack[t]) { byTrack[t] = []; tracks.push(t); }
+        byTrack[t].push(b);
+      });
+      tracks.forEach(function (t, ti) {
+        var td = el("details", { class: "dg dt" }, summ(t, byTrack[t]));
+        if (di === 0 && ti === 0) { td.open = true; }
+        td.append(el("div", { class: "dgin" }, rowsView(byTrack[t])));
+        inner.append(td);
+      });
+      det.append(inner);
+      wrap.append(det);
     });
-    box.append(el("div", { class: "hlist" },
-      el("div", { class: "htable" }, el("table", null, el("thead", null, head), body)),
-      el("div", { class: "hcards" }, rows.slice().reverse().map(betCard))));
+    box.append(wrap);
   }
 
   function renderHistory() {
@@ -823,7 +871,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     bub.style.left = Math.max(10, Math.min(90, pct)) + "%";
     return el("div", { class: "pbar" }, el("div", { class: "ptrack" }, fill, bub), el("span", { class: "pend", text: String(i.line) }));
   }
-  function betCard(i, tag) {
+  function nflBetCard(i, tag) {
     var res = i.status === "won" ? "Won" : i.status === "lost" ? "Lost" : i.status === "void" ? "Void" : "Open";
     var pb = progBar(i);
     var note = "Odds " + i.odds.toFixed(2) + (i.status === "open" && i.wait ? ". " + i.wait : "") + (i.source ? " (ESPN, to be checked)" : "");
@@ -859,7 +907,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     box.append(el("p", { class: "foot", text: "In each game the NAP is the bet the model thinks is most likely to land, and the NB is the next most likely, from a different player. They are the most likely bets that pay at least 4/6 (1.67). If the likeliest bets are too short on their own, two of them from different players are put together as a double to reach that price. Each is a \u00A310 bet, also counted in All bets. Games locked before this was added are not included." }));
     if (!items.length) { box.append(el("p", { class: "foot", text: "None yet. They appear for games locked from now on." })); return; }
     var list = el("div", { class: "hlist" });
-    items.slice(0, 40).forEach(function (i) { list.append(betCard(i, i.role)); });
+    items.slice(0, 40).forEach(function (i) { list.append(nflBetCard(i, i.role)); });
     box.append(list);
   }
   function renderSingles(box, h) {
@@ -878,7 +926,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     });
     box.append(rows);
     var list = el("div", { class: "hlist" });
-    items.slice(0, 40).forEach(function (i) { list.append(betCard(i)); });
+    items.slice(0, 40).forEach(function (i) { list.append(nflBetCard(i)); });
     box.append(list);
   }
 
