@@ -194,6 +194,9 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
 .gd .tot span:last-child{white-space:nowrap}
 .gd .lk{display:flex;flex-direction:column;gap:var(--s1);padding-bottom:var(--s2)}
 .gd .lk+.lk{border-top:1px solid var(--gr);padding-top:var(--s2)}
+.wkbox{border:1px solid var(--rule);border-radius:var(--r-ctl);background:var(--surface);padding:var(--s3);margin:var(--s3) 0}
+.wkbox .wkh{display:block;font-size:17px;margin-bottom:var(--s1)}
+.wkbox .hc{margin-top:var(--s2)}
 .dg{border:1px solid var(--rule);border-radius:var(--r-ctl);background:var(--surface)}
 .dg>summary{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s4);cursor:pointer;list-style:none}
 .dg>summary::-webkit-details-marker{display:none}
@@ -713,6 +716,26 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     return box;
   }
 
+  function weeklyBox(w) {
+    var locked = w.state === "locked";
+    var box = el("div", { class: "wkbox" }, el("b", { class: "wkh", text: "NAP and NB of the week" }));
+    if (!w.picks.length) {
+      box.append(el("p", { class: "foot", text: "Chosen once, 90 minutes before the first game of the week (" + stamp(w.locks_at) + "), from every game still to be played." }));
+      return box;
+    }
+    box.append(el("p", { class: "foot", text: locked ? "Locked " + stamp(w.at) + (w.late ? ", after the first game had started, from the games still to play." : ".")
+      : "Current picks. They lock at " + stamp(w.locks_at) + " and can still change until then." }));
+    w.picks.forEach(function (p) {
+      var res = p.status === "won" ? "Won" : p.status === "lost" ? "Lost" : p.status === "void" ? "Void" : "Open";
+      var pl = p.status === "won" || p.status === "lost" ? money(p.profit) : "";
+      var note = p.game + ", " + dayKey(p.kick) + ". Odds " + p.odds.toFixed(2) + (p.p ? ", chance " + Math.round(p.p * 100) + "%" : "") + (locked ? ". " + res + (p.actual && p.status !== "open" ? " (" + p.actual + ")" : "") : "");
+      box.append(el("div", { class: "hc" },
+        el("div", { class: "top" }, el("span", { class: "nm" }, el("span", { class: "badge rolebadge", text: p.role }), p.text), el("span", { class: "pl " + (p.profit > 0 ? "good" : p.profit < 0 ? "bad" : ""), text: pl })),
+        el("div", { class: "when2", text: note })));
+    });
+    return box;
+  }
+
   function renderNfl() {
     var box = $("nflBody");
     clear(box);
@@ -733,6 +756,8 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     var opened = false;
     days.forEach(function (k) {
       var wrap = el("div", { class: "nday" }, el("h2", { class: "ndate", text: k }));
+      var wk = d.weekly && d.weekly[k];
+      if (wk) { wrap.append(weeklyBox(wk)); }
       map[k].forEach(function (g) {
         var det = el("details", { class: "gm" });
         var lv = g.live && g.live.state !== "pre" ? g.live : null;
@@ -909,7 +934,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
         el("span", { text: c.length ? w + " of " + c.length + " won, " + (pr / st * 100 > 0 ? "+" : "") + (pr / st * 100).toFixed(1) + "%" : "none settled" })));
     });
     box.append(split);
-    box.append(el("p", { class: "foot", text: "In each game the NAP is the bet the model thinks is most likely to land, and the NB is the next most likely, from a different player. They are the most likely bets that pay at least 4/6 (1.67). If the likeliest bets are too short on their own, two of them from different players are put together as a double to reach that price. Each is a \u00A310 bet, also counted in All bets. Games locked before this was added are not included." }));
+    box.append(el("p", { class: "foot", text: "From Week 17 there is one NAP and one NB for the whole week: the two most likely bets across all the games still to play, from different games, chosen 90 minutes before the first game of the week. Before that, each game had its own NAP and NB. The NAP is the bet the model thinks is most likely to land, and the NB is the next most likely, from a different player. They are the most likely bets that pay at least 4/6 (1.67). If the likeliest bets are too short on their own, two of them from different players are put together as a double to reach that price. Each is a \u00A310 bet, also counted in All bets. Games locked before this was added are not included." }));
     if (!items.length) { box.append(el("p", { class: "foot", text: "None yet. They appear for games locked from now on." })); return; }
     box.append(gameList(items, [], true));
   }
@@ -929,8 +954,8 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
   function gameList(singles, combined, role) {
     var order = [], by = {};
     function put(x, kind) {
-      var k = x.game_id || x.game;
-      if (!by[k]) { by[k] = { game: x.game, kick: x.kick, rows: [] }; order.push(k); }
+      var k = x.weekly ? x.wk_key : (x.game_id || x.game);
+      if (!by[k]) { by[k] = { game: x.weekly ? "Week " + x.week + " NAP and NB" : x.game, kick: x.kick, weekly: !!x.weekly, rows: [] }; order.push(k); }
       by[k].rows.push({ x: x, kind: kind });
     }
     singles.forEach(function (x) { put(x, "single"); });
@@ -945,10 +970,10 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
       });
       var right = el("span", { class: "dgs" }, n + (n === 1 ? " bet" : " bets") + "  ",
         open === n && n ? el("b", { text: "Open" }) : el("b", { class: p > 0 ? "good" : p < 0 ? "bad" : "", text: money(p) }));
-      var det = el("details", { class: "dg" }, el("summary", null, el("span", { class: "dgt", text: g.game + " (" + dayKey(g.kick) + ")" }), right));
+      var det = el("details", { class: "dg" }, el("summary", null, el("span", { class: "dgt", text: g.weekly ? g.game : g.game + " (" + dayKey(g.kick) + ")" }), right));
       var inner = el("div", { class: "dgin" });
       var list = el("div", { class: "hlist" });
-      g.rows.forEach(function (r) { list.append(r.kind === "combined" ? combinedCard(r.x) : nflBetCard(r.x, role ? r.x.role : null)); });
+      g.rows.forEach(function (r) { list.append(r.kind === "combined" ? combinedCard(r.x) : nflBetCard(r.x, role || r.x.weekly ? r.x.role : null)); });
       inner.append(list);
       det.append(inner);
       wrap.append(det);
