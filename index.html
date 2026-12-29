@@ -719,12 +719,13 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
   function weeklyBox(w) {
     var locked = w.state === "locked";
     var box = el("div", { class: "wkbox" }, el("b", { class: "wkh", text: "NAP and NB of the week" }));
-    if (!w.picks.length) {
-      box.append(el("p", { class: "foot", text: "Chosen once, 90 minutes before the first game of the week (" + stamp(w.locks_at) + "), from every game still to be played." }));
+    if (!locked) {
+      box.append(el("p", { class: "foot", text: "Chosen once, 90 minutes before the first game of the week (" + stamp(w.locks_at) + "), from every game still to be played. Nothing is shown until then, because the picks can change as player prices come out." }));
       return box;
     }
     box.append(el("p", { class: "foot", text: locked ? "Locked " + stamp(w.at) + (w.late ? ", after the first game had started, from the games still to play." : ".")
       : "Current picks. They lock at " + stamp(w.locks_at) + " and can still change until then." }));
+    if (!locked) { return box; }
     w.picks.forEach(function (p) {
       var res = p.status === "won" ? "Won" : p.status === "lost" ? "Lost" : p.status === "void" ? "Void" : "Open";
       var pl = p.status === "won" || p.status === "lost" ? money(p.profit) : "";
@@ -767,7 +768,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
         var ko = el("div", { class: "ko", text: lv ? (fin ? "" : lv.detail) : new Date(g.kick).toLocaleDateString("en-US", { weekday: "short", timeZone: NFL_TZ }) + " " + kickTime(g.kick) });
         var sm = el("summary", null, teamRow(g.away_name, lv ? String(lv.away) : g.away_rec, g.away_color, aw + (lv ? " sc" : "")),
           teamRow(g.home_name, lv ? String(lv.home) : g.home_rec, g.home_color, hw + (lv ? " sc" : "")), ko);
-        if (g.bets && g.bets.singles.length) { var nb = g.bets.singles.length + (g.bets.multiple && g.bets.multiple.take ? 1 : 0); sm.append(el("span", { class: "badge", text: nb + (nb === 1 ? " bet" : " bets") })); }
+        if (g.bets && g.bets.state === "locked" && g.bets.singles.length) { var nb = g.bets.singles.length + (g.bets.multiple && g.bets.multiple.take ? 1 : 0); sm.append(el("span", { class: "badge", text: nb + (nb === 1 ? " bet" : " bets") })); }
         det.append(sm);
         var gd = el("div", { class: "gd" });
         var lines = el("div", { class: "blk" },
@@ -779,9 +780,13 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
         var leans = [];
         if (g.lean_total) { leans.push(g.lean_total + " on the total"); }
         if (g.lean_side) { leans.push(g.lean_side + " on the spread"); }
-        if (!g.final) { lines.append(el("p", { class: "mut", text: leans.length ? "The model leans: " + leans.join(", ") + "." : "The model has no lean on this game." })); }
+        var isLocked = !!(g.bets && g.bets.state === "locked");
+        if (!g.final) {
+          lines.append(el("p", { class: "mut", text: !isLocked ? (g.bets && g.bets.state === "missed" ? "No bets were recorded for this game." : "Bets and the model's leans appear here 90 minutes before kick-off, once the player prices are out. Until then nothing is recorded, so don't bet on anything you see elsewhere on this page.")
+            : (leans.length ? "The model leans: " + leans.join(", ") + "." : "The model has no lean on this game.") }));
+        }
         gd.append(lines);
-        if (g.bets && (g.bets.singles.length || g.bets.note)) {
+        if (isLocked && (g.bets.singles.length || g.bets.note)) {
           var nBets = g.bets.singles.length + (g.bets.multiple && g.bets.multiple.take ? 1 : 0);
           var bt = el("details", { class: "bets" }, el("summary", { text: "Bets (" + nBets + ")" }));
           var bi = el("div", { class: "bi" });
