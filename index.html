@@ -194,6 +194,13 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
 .gd .tot span:last-child{white-space:nowrap}
 .gd .lk{display:flex;flex-direction:column;gap:var(--s1);padding-bottom:var(--s2)}
 .gd .lk+.lk{border-top:1px solid var(--gr);padding-top:var(--s2)}
+.wknav{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin:0 0 var(--s3)}
+.wkmid{text-align:center;display:flex;flex-direction:column;gap:2px}
+.wkmid b{font-size:18px}
+.wkmid span{font-size:13px;color:var(--mute,#8a948f)}
+.wkbtn{width:44px;height:44px;border-radius:var(--r-ctl);border:1px solid var(--rule);background:var(--surface);color:inherit;font-size:24px;line-height:1;cursor:pointer}
+.wkbtn:disabled{opacity:.3;cursor:default}
+.wkbtn:focus-visible{outline:2px solid var(--ga,#4DB383);outline-offset:2px}
 .wkbox{border:1px solid var(--rule);border-radius:var(--r-ctl);background:var(--surface);padding:var(--s3);margin:var(--s3) 0}
 .wkbox .wkh{display:block;font-size:17px;margin-bottom:var(--s1)}
 .wkbox .hc{margin-top:var(--s2)}
@@ -743,20 +750,56 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     var d = state.nfl;
     if (!d) { box.append(el("p", { class: "foot", text: "No NFL data yet. It appears after the next update." })); return; }
     $("nflIntro").textContent = "Times are UK time. Tap a game for the US lines and prices (shown as UK decimals), the model's view, the bets the model suggests with their chances, and players on a streak. They are a guide: check the line and price at your own bookmaker.";
-    if (!d.games.length) { box.append(el("p", { class: "foot", text: "No games in the next week." })); return; }
-    var days = [], map = {};
+    if (!d.games.length) { box.append(el("p", { class: "foot", text: "No games yet." })); return; }
+    var map = {};
     var isFinal = function (g) { return !!(g.final || (g.live && g.live.state === "post")); };
     d.games.forEach(function (g) {
       var k = g.wk_label || dayKey(g.kick);
-      if (!map[k]) { map[k] = []; days.push(k); }
+      if (!map[k]) { map[k] = []; }
       map[k].push(g);
     });
+    // the weeks of the season in order, then the playoff rounds
+    var order = [];
+    for (var wn = 1; wn <= 18; wn++) { order.push("Week " + wn); }
+    order = order.concat(["Wild Card", "Divisional round", "Conference championships", "Super Bowl"]);
+    Object.keys(map).forEach(function (k) { if (order.indexOf(k) < 0) { order.push(k); } });
+    // open on the first week that still has a game to play, or the last week with games if the season is over
+    if (!state.nflWeek || order.indexOf(state.nflWeek) < 0) {
+      var cur = null, lastWith = null;
+      order.forEach(function (k) {
+        if (!map[k]) { return; }
+        lastWith = k;
+        if (cur === null && map[k].some(function (g) { return !isFinal(g); })) { cur = k; }
+      });
+      state.nflWeek = cur || lastWith || order[0];
+    }
+    var sel = state.nflWeek, si = order.indexOf(sel);
+    var nav = el("div", { class: "wknav" });
+    var prev = el("button", { class: "wkbtn", type: "button", "aria-label": "Previous week", text: "\u2039" });
+    var next = el("button", { class: "wkbtn", type: "button", "aria-label": "Next week", text: "\u203A" });
+    prev.disabled = si <= 0;
+    next.disabled = si >= order.length - 1;
+    prev.addEventListener("click", function () { state.nflWeek = order[si - 1]; renderNfl(); });
+    next.addEventListener("click", function () { state.nflWeek = order[si + 1]; renderNfl(); });
+    var span = "";
+    if (map[sel]) {
+      var ks = map[sel].map(function (g) { return new Date(g.kick); }).sort(function (a, b) { return a - b; });
+      var f = function (t) { return t.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: NFL_TZ }); };
+      span = f(ks[0]) + (f(ks[0]) === f(ks[ks.length - 1]) ? "" : " to " + f(ks[ks.length - 1]));
+    }
+    nav.append(prev, el("div", { class: "wkmid" }, el("b", { text: sel }), el("span", { text: span })), next);
+    box.append(nav);
+    var days = map[sel] ? [sel] : [];
+    if (!days.length) {
+      box.append(el("p", { class: "foot", text: "No games for " + sel + " yet. They appear once the league has set the schedule." }));
+      return;
+    }
     days.forEach(function (k) {   // games still to play first, finished games after them, each in kick-off order
       map[k].sort(function (a, b) { return (isFinal(a) - isFinal(b)) || (new Date(a.kick) - new Date(b.kick)); });
     });
     var opened = false;
     days.forEach(function (k) {
-      var wrap = el("div", { class: "nday" }, el("h2", { class: "ndate", text: k }));
+      var wrap = el("div", { class: "nday" });
       var wk = d.weekly && d.weekly[k];
       if (wk) { wrap.append(weeklyBox(wk)); }
       map[k].forEach(function (g) {
@@ -776,12 +819,17 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
           el("div", { class: "ln" }, el("span", { text: "Total" }), el("span", { text: String(g.total) })),
           el("div", { class: "ln" }, el("span", { text: g.qb_adjusted ? "Model margin, QB-adjusted" : "Model margin" }), el("span", { text: (g.model_margin >= 0 ? g.home : g.away) + " by " + Math.abs(g.model_margin).toFixed(1) })),
           el("div", { class: "ln" }, el("span", { text: g.qb_adjusted ? "Model total, QB-adjusted" : "Model total" }), el("span", { text: g.model_total.toFixed(1) })));
-        if (g.final) { lines = el("div", { class: "blk" }, el("div", { class: "ln" }, el("span", { text: "Spread" }), el("span", { text: fav(g) })), el("div", { class: "ln" }, el("span", { text: "Total" }), el("span", { text: String(g.total) }))); }
+        if (g.final || g.light) {
+          lines = el("div", { class: "blk" });
+          if (g.spread != null) { lines.append(el("div", { class: "ln" }, el("span", { text: "Spread" }), el("span", { text: fav(g) }))); }
+          if (g.total != null) { lines.append(el("div", { class: "ln" }, el("span", { text: "Total" }), el("span", { text: String(g.total) }))); }
+          if (!g.final) { lines.append(el("p", { class: "mut", text: "Prices, the model's view and bets appear closer to the game." })); }
+        }
         var leans = [];
         if (g.lean_total) { leans.push(g.lean_total + " on the total"); }
         if (g.lean_side) { leans.push(g.lean_side + " on the spread"); }
         var isLocked = !!(g.bets && g.bets.state === "locked");
-        if (!g.final) {
+        if (!g.final && !g.light) {
           lines.append(el("p", { class: "mut", text: !isLocked ? (g.bets && g.bets.state === "missed" ? "No bets were recorded for this game." : "Bets and the model's leans appear here 90 minutes before kick-off, once the player prices are out. Until then nothing is recorded, so don't bet on anything you see elsewhere on this page.")
             : (leans.length ? "The model leans: " + leans.join(", ") + "." : "The model has no lean on this game.") }));
         }
@@ -865,6 +913,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
           }
           gd.append(abb);
         }
+        if (g.final || g.light) { det.append(gd); wrap.append(det); return; }
         var head = el("div", { class: "blk" }, el("h3", { text: g.players.length ? "Players on a streak of " + d.min_streak + " or more" : "Players on a streak" }));
         if (!g.players.length) { head.append(el("p", { class: "mut", text: "Nobody is on a streak." })); }
         gd.append(head);
