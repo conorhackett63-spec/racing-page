@@ -450,8 +450,8 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
         el("span", { class: "rname", text: x.horse }),
         el("span", { class: "rwt", text: x.weight })),
       el("dl", { class: "people" },
-        el("dt", { text: "Jockey" }), el("dd", { text: x.jockey || "\u2013" }),
-        el("dt", { text: "Trainer" }), el("dd", { text: x.trainer || "\u2013" })),
+        el("dt", { text: "Jockey" }), el("dd", { text: x.jockey ? x.jockey + " " + (x.jform || "") : "\u2013" }),
+        el("dt", { text: "Trainer" }), el("dd", { text: x.trainer ? x.trainer + " " + (x.tform || "") : "\u2013" })),
       el("div", { class: "cols" },
         fact("Draw", x.draw), fact("Rating", x.rating), fact("Age", x.age),
         fact("Days off", x.days), fact("Gear", x.gear)),
@@ -550,6 +550,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     box.append(hw);
 
     box.append(el("div", { class: "sect", style: "padding-bottom:0" }, el("h3", { text: "Runners" })));
+    box.append(el("p", { class: "foot", style: "padding:0 var(--s4)", text: "The figures after each jockey and trainer are (wins-rides) in British races over the last 14 days" + (since ? ", counted from the results we have saved since " + new Date(since + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ", so they cover fewer than 14 days until then." : ".") }));
     box.append(el("div", { class: "runners" }, r.runners.map(runnerRow)));
 
     var cols = [["No.", "nw"], ["Horse", "nw"], ["Jockey", ""], ["Trainer", ""], ["Draw", "r nw"], ["Weight", "r nw"], ["Rating", "r nw"], ["Age", "r nw"], ["Days off", "r nw"], ["Gear", "nw"], ["Form", ""]];
@@ -560,8 +561,8 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
       body.append(el("tr", null,
         el("td", { class: "nw", text: x.number }),
         el("th", { scope: "row" }, x.horse, x.last ? el("div", { class: "sub", text: x.last }) : null),
-        el("td", { text: x.jockey }),
-        el("td", { text: x.trainer }),
+        el("td", { text: x.jockey ? x.jockey + " " + (x.jform || "") : "" }),
+        el("td", { text: x.trainer ? x.trainer + " " + (x.tform || "") : "" }),
         el("td", { class: "r nw", text: x.draw }),
         el("td", { class: "r nw", text: x.weight }),
         el("td", { class: "r nw", text: x.rating || "\u2013" }),
