@@ -404,11 +404,14 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     if (!ms.length) { box.append(el("p", { class: "mute", text: "No British racing on the saved card." })); return; }
     ms.forEach(function (m, i) {
       var calls = m.races.filter(function (r) { return r.call && r.call.type === "bet"; }).length;
+      var aban = m.races.filter(function (r) { return r.abandoned; }).length;
       var sub = m.races.length + (m.races.length === 1 ? " race" : " races") + (calls ? ", " + calls + (calls === 1 ? " bet" : " bets") : "");
+      if (aban && aban === m.races.length) sub = "ABANDONED";
+      else if (aban) sub += ", " + aban + " abandoned";
       box.append(el("button", {
         class: "meet", type: "button", "aria-pressed": String(i === state.meet),
         onclick: function () { state.meet = i; state.race = 0; renderToday(); }
-      }, el("strong", { text: m.course }), el("small", { text: sub })));
+      }, el("strong", { text: m.course }), el("small", { text: sub, class: aban ? "bad" : "" })));
     });
   }
 
@@ -475,6 +478,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     var facts = [r.type, r.distance, r.going ? "Going " + r.going : "", r.class, r.field ? r.field + " runners" : "", r.prize, r.ageBand].filter(Boolean);
     box.append(el("div", { class: "head" },
       el("h3", { class: "when", text: r.time + " " + m.course }),
+      r.abandoned ? el("p", { class: "bad", style: "font-weight:700;font-size:18px;margin:4px 0", text: "ABANDONED" }) : null,
       r.name ? el("p", { class: "rname", text: r.name }) : null,
       el("div", { class: "facts" }, facts.map(function (t) { return el("span", { text: t }); }))));
 
