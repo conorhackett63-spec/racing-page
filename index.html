@@ -726,9 +726,9 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
 
   function weeklyBox(w) {
     var locked = w.state === "locked";
-    var box = el("div", { class: "wkbox" }, el("b", { class: "wkh", text: "NAP and NB of the week" }));
+    var box = el("div", { class: "wkbox" }, el("b", { class: "wkh", text: "NAP and NB: " + w.title }));
     if (!locked) {
-      box.append(el("p", { class: "foot", text: "Chosen once, 90 minutes before the first game of the week (" + stamp(w.locks_at) + "), from every game still to be played. Nothing is shown until then, because the picks can change as player prices come out." }));
+      box.append(el("p", { class: "foot", text: "Chosen once, 90 minutes before the first game in this window (" + stamp(w.locks_at) + "), from the games in this window only. Nothing is shown until then, because the picks can change as player prices come out." }));
       return box;
     }
     box.append(el("p", { class: "foot", text: locked ? "Locked " + stamp(w.at) + (w.late ? ", after the first game had started, from the games still to play." : ".")
@@ -739,7 +739,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
       var pl = p.status === "won" || p.status === "lost" ? money(p.profit) : "";
       var note = p.game + ", " + dayKey(p.kick) + ". Odds " + p.odds.toFixed(2) + (p.p ? ", chance " + Math.round(p.p * 100) + "%" : "") + (locked ? ". " + res + (p.actual && p.status !== "open" ? " (" + p.actual + ")" : "") : "");
       box.append(el("div", { class: "hc" },
-        el("div", { class: "top" }, el("span", { class: "nm" }, el("span", { class: "badge rolebadge", text: p.role }), p.text), el("span", { class: "pl " + (p.profit > 0 ? "good" : p.profit < 0 ? "bad" : ""), text: pl })),
+        el("div", { class: "top" }, el("span", { class: "nm" }, el("span", { class: "badge rolebadge", text: p.role + (p.slot ? " " + p.slot : "") }), p.text), el("span", { class: "pl " + (p.profit > 0 ? "good" : p.profit < 0 ? "bad" : ""), text: pl })),
         el("div", { class: "when2", text: note })));
     });
     return box;
@@ -802,7 +802,10 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     days.forEach(function (k) {
       var wrap = el("div", { class: "nday" });
       var wk = d.weekly && d.weekly[k];
-      if (wk) { wrap.append(weeklyBox(wk)); }
+      if (wk && wk.slots && wk.slots.length) {
+        wrap.append(el("p", { class: "foot", text: "Each Sunday RedZone window has its own NAP and NB, picked 90 minutes before that window starts. Thursday, Saturday, Sunday night and Monday night games have no NAP or NB: they are standalone games with their normal bets." }));
+        wk.slots.forEach(function (sl) { wrap.append(weeklyBox(sl)); });
+      }
       map[k].forEach(function (g) {
         var det = el("details", { class: "gm" });
         var lv = g.live && g.live.state !== "pre" ? g.live : null;
@@ -989,7 +992,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
         el("span", { text: c.length ? w + " of " + c.length + " won, " + (pr / st * 100 > 0 ? "+" : "") + (pr / st * 100).toFixed(1) + "%" : "none settled" })));
     });
     box.append(split);
-    box.append(el("p", { class: "foot", text: "From Week 17 there is one NAP and one NB for the whole week: the two most likely bets across all the games still to play, from different games, chosen 90 minutes before the first game of the week. Before that, each game had its own NAP and NB. The NAP is the bet the model thinks is most likely to land, and the NB is the next most likely, from a different player. They are the most likely bets that pay at least 4/6 (1.67). If the likeliest bets are too short on their own, two of them from different players are put together as a double to reach that price. Each is a \u00A310 bet, also counted in All bets. Games locked before this was added are not included." }));
+    box.append(el("p", { class: "foot", text: "From Week 17 the two Sunday RedZone windows (the 6pm and 9pm UK games) each have a NAP and an NB: the two most likely bets in that window, from different games, chosen 90 minutes before the window starts. Other games have no NAP or NB. Before Week 17, each game had its own. The NAP is the bet the model thinks is most likely to land, and the NB is the next most likely, from a different player. They are the most likely bets that pay at least 4/6 (1.67). If the likeliest bets are too short on their own, two of them from different players are put together as a double to reach that price. Each is a \u00A310 bet, also counted in All bets. Games locked before this was added are not included." }));
     if (!items.length) { box.append(el("p", { class: "foot", text: "None yet. They appear for games locked from now on." })); return; }
     box.append(gameList(items, [], true));
   }
@@ -1010,7 +1013,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
     var order = [], by = {};
     function put(x, kind) {
       var k = x.weekly ? x.wk_key : (x.game_id || x.game);
-      if (!by[k]) { by[k] = { game: x.weekly ? "Week " + x.week + " NAP and NB" : x.game, kick: x.kick, weekly: !!x.weekly, rows: [] }; order.push(k); }
+      if (!by[k]) { by[k] = { game: x.weekly ? "Week " + x.week + " NAP and NB, " + (x.slot === 2 ? "9pm" : "6pm") + " games" : x.game, kick: x.kick, weekly: !!x.weekly, rows: [] }; order.push(k); }
       by[k].rows.push({ x: x, kind: kind });
     }
     singles.forEach(function (x) { put(x, "single"); });
@@ -1028,7 +1031,7 @@ tbody th{font-weight:700;white-space:normal;min-width:120px}
       var det = el("details", { class: "dg" }, el("summary", null, el("span", { class: "dgt", text: g.weekly ? g.game : g.game + " (" + dayKey(g.kick) + ")" }), right));
       var inner = el("div", { class: "dgin" });
       var list = el("div", { class: "hlist" });
-      g.rows.forEach(function (r) { list.append(r.kind === "combined" ? combinedCard(r.x) : nflBetCard(r.x, role || r.x.weekly ? r.x.role : null)); });
+      g.rows.forEach(function (r) { list.append(r.kind === "combined" ? combinedCard(r.x) : nflBetCard(r.x, role || r.x.weekly ? r.x.role + (r.x.slot ? " " + r.x.slot : "") : null)); });
       inner.append(list);
       det.append(inner);
       wrap.append(det);
